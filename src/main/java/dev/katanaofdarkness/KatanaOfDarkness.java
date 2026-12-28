@@ -60,7 +60,7 @@ public final class KatanaOfDarkness implements ModInitializer {
     public static final EntityType<SiphonLinkEntity> SIPHON_LINK = Registry.register(Registry.ENTITY_TYPE,
             new Identifier(MOD_ID, "siphon_link"),
             EntityType.Builder.create(SiphonLinkEntity::new, SpawnGroup.MISC)
-                    .setDimensions(0.12F, 0.12F).maxTrackingRange(64).trackingTickInterval(1)
+                    .setDimensions(64.0F, 64.0F).maxTrackingRange(64).trackingTickInterval(1)
                     .disableSaving().build("siphon_link"));
 
     public static final EntityType<LightningVisualEntity> LIGHTNING_VISUAL = Registry.register(Registry.ENTITY_TYPE,
