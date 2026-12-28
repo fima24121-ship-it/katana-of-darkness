@@ -28,12 +28,17 @@ public final class KatanaClient implements ClientModInitializer {
         precision = bind("key.kod.precision_coin", GLFW.GLFW_KEY_R);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null || client.getNetworkHandler() == null) return;
+            if (client.options.useKey.wasPressed()
+                    && client.player.getMainHandStack().isOf(KatanaOfDarkness.KATANA)) {
+                WeaponAnimationController.triggerFire();
+            }
             WeaponAnimationController.tick(client);
             if (dash.wasPressed()) send(1);
             if (shadow.wasPressed()) send(2);
             if (siphon.wasPressed()) send(3);
             if (precision.wasPressed()) sendCoin(0, true);
             if (coin.isPressed()) {
+                if (!coinWasHeld) sendChargeStart();
                 coinWasHeld = true;
                 coinChargeTicks = Math.min(60, coinChargeTicks + 1);
             } else if (coinWasHeld) {
@@ -53,6 +58,9 @@ public final class KatanaClient implements ClientModInitializer {
     }
     private static KeyBinding bind(String translation, int key) { return KeyBindingHelper.registerKeyBinding(new KeyBinding(translation, InputUtil.Type.KEYSYM, key, "category.kod.controls")); }
     private static void send(int ability) { PacketByteBuf b = PacketByteBufs.create(); b.writeVarInt(ability); ClientPlayNetworking.send(KodNetwork.ABILITY, b); }
+    private static void sendChargeStart() {
+        ClientPlayNetworking.send(KodNetwork.COIN_CHARGE, PacketByteBufs.empty());
+    }
     private static void sendCoin(int charge, boolean precisionMode) {
         WeaponAnimationController.triggerFire();
         PacketByteBuf b = PacketByteBufs.create();
