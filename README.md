@@ -62,6 +62,7 @@ After first launch, edit `config/katana-of-darkness.json`. Configuration include
 - Projectiles are removed on collision or timeout.
 - Terrain destruction is opt-in and additionally checks the player's block-modification permission.
 - Core combat visuals use custom 3D render entities: coins, slash arcs, siphon beams, shadow afterimages, black-hole geometry, shockwaves and lightning. No external resource pack is required.
+- The katana uses a layered 21-part item model with a separate rear-mounted cannon, actual cubic chain links, dedicated first-/third-person transforms for both hands, and four distinct held-pose models. Model geometry is validated against Minecraft's 0–16 item coordinate space.
 - The CI distribution check opens the built JAR and verifies metadata, item models, PNG textures, and all 14 custom entity/renderer classes are packaged in the runtime JAR.
 
 This project is under active development. The current build is a functional implementation milestone; visual polish and in-game multiplayer verification are still ongoing.
