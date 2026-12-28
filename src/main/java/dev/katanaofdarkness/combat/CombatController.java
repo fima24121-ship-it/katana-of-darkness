@@ -78,7 +78,7 @@ public final class CombatController {
         if (cooling(player, "dash", KodConfig.values.dashCooldownTicks)) return;
         Vec3d direction = player.getRotationVec(1.0F).normalize();
         double dashSpeed = Math.max(0.25, KodConfig.values.dashSpeed);
-        DASHES.put(player.getUuid(), new DashState(direction, (int) Math.ceil(15.0 / dashSpeed)));
+        DASHES.put(player.getUuid(), new DashState(direction, 15.0));
         player.fallDistance = 0;
         SoundManager.dash(player);
     }
@@ -114,19 +114,21 @@ public final class CombatController {
     }
 
     private static final class DashState {
-        final Vec3d direction; int remaining;
-        DashState(Vec3d direction, int remaining) { this.direction = direction; this.remaining = remaining; }
+        final Vec3d direction; double distanceRemaining;
+        DashState(Vec3d direction, double distanceRemaining) { this.direction = direction; this.distanceRemaining = distanceRemaining; }
     }
 
     private static void tickWorld(ServerWorld world) {
         for (PlayerEntity player : world.getPlayers()) {
             DashState dash = DASHES.get(player.getUuid());
             if (dash != null) {
-                Vec3d step = dash.direction.multiply(Math.max(0.25, KodConfig.values.dashSpeed));
+                double stepDistance = Math.min(dash.distanceRemaining, Math.max(0.25, KodConfig.values.dashSpeed));
+                Vec3d step = dash.direction.multiply(stepDistance);
                 player.move(MovementType.SELF, step);
+                dash.distanceRemaining -= stepDistance;
                 VfxManager.dashWake(world, player.getPos().add(0, 0.8, 0));
                 world.spawnParticles(ParticleTypes.SWEEP_ATTACK, player.getX(), player.getY() + 0.8, player.getZ(), 3, 0.35, 0.25, 0.35, 0);
-                if (--dash.remaining <= 0 || player.horizontalCollision || player.verticalCollision) DASHES.remove(player.getUuid());
+                if (dash.distanceRemaining <= 0.0001 || player.horizontalCollision || player.verticalCollision) DASHES.remove(player.getUuid());
             }
 
             Long siphon = SIPHON_END.get(player.getUuid());
