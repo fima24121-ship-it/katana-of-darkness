@@ -39,7 +39,8 @@ public final class CoinVisualEntityRenderer extends EntityRenderer<CoinVisualEnt
         matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(yaw));
         matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(entity.getPitch(tickDelta)));
         matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(entity.getRoll()));
-        matrices.scale(0.34F, 0.34F, 0.34F);
+        float coinScale = entity.isLarge() ? 0.51F : 0.34F;
+        matrices.scale(coinScale, coinScale, coinScale);
 
         VertexConsumer vertices = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(TEXTURE));
         MatrixStack.Entry entry = matrices.peek();

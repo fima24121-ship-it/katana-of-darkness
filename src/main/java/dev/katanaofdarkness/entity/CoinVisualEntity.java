@@ -14,6 +14,8 @@ import net.minecraft.world.World;
 public final class CoinVisualEntity extends Entity {
     private static final TrackedData<Float> ROLL =
             DataTracker.registerData(CoinVisualEntity.class, TrackedDataHandlerRegistry.FLOAT);
+    private static final TrackedData<Boolean> LARGE =
+            DataTracker.registerData(CoinVisualEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
     public CoinVisualEntity(EntityType<? extends CoinVisualEntity> type, World world) {
         super(type, world);
@@ -22,6 +24,7 @@ public final class CoinVisualEntity extends Entity {
     @Override
     protected void initDataTracker() {
         this.dataTracker.startTracking(ROLL, 0.0F);
+        this.dataTracker.startTracking(LARGE, false);
     }
 
     public void setRoll(float roll) {
@@ -32,14 +35,24 @@ public final class CoinVisualEntity extends Entity {
         return this.dataTracker.get(ROLL);
     }
 
+    public void setLarge(boolean large) {
+        this.dataTracker.set(LARGE, large);
+    }
+
+    public boolean isLarge() {
+        return this.dataTracker.get(LARGE);
+    }
+
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
         setRoll(nbt.getFloat("Roll"));
+        setLarge(nbt.getBoolean("Large"));
     }
 
     @Override
     protected void writeCustomDataToNbt(NbtCompound nbt) {
         nbt.putFloat("Roll", getRoll());
+        nbt.putBoolean("Large", isLarge());
     }
 
     @Override

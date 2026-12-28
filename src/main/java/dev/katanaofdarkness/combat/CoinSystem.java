@@ -16,6 +16,9 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.world.RaycastContext;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
@@ -86,12 +89,16 @@ public final class CoinSystem {
             shot.velocity = shot.velocity.add(0, -0.012, 0).multiply(0.992);
             Vec3d next = shot.position.add(shot.velocity);
             double radius = shot.precision ? 0.48 : 0.32;
-            Box hitBox = new Box(next.x - radius, next.y - radius, next.z - radius,
-                    next.x + radius, next.y + radius, next.z + radius);
+            Box hitBox = new Box(
+                    Math.min(shot.position.x, next.x), Math.min(shot.position.y, next.y), Math.min(shot.position.z, next.z),
+                    Math.max(shot.position.x, next.x), Math.max(shot.position.y, next.y), Math.max(shot.position.z, next.z))
+                    .expand(radius);
             PlayerEntity owner = world.getPlayerByUuid(shot.owner);
             LivingEntity hit = world.getEntitiesByClass(LivingEntity.class, hitBox,
-                    e -> e.isAlive() && !e.getUuid().equals(shot.owner)).stream().findFirst().orElse(null);
+                    e -> e.isAlive() && !e.getUuid().equals(shot.owner) && !shot.hitEntities.contains(e.getUuid()))
+                    .stream().min(Comparator.comparingDouble(e -> e.squaredDistanceTo(shot.position))).orElse(null);
             if (hit != null) {
+                shot.hitEntities.add(hit.getUuid());
                 boolean damaged = hit.damage(owner == null ? net.minecraft.entity.damage.DamageSource.MAGIC
                         : net.minecraft.entity.damage.DamageSource.player(owner), (float) shot.damage);
                 if (shot.precision && damaged) {
@@ -99,10 +106,12 @@ public final class CoinSystem {
                     if (count >= KodConfig.values.precisionSuccessfulHits) PRECISION_HITS.remove(shot.owner);
                     else PRECISION_HITS.put(shot.owner, count);
                 }
-                impact(world, next, shot);
-                shot.visual.remove(Entity.RemovalReason.DISCARDED);
-                iterator.remove();
-                continue;
+                world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, hit.getX(), hit.getY() + hit.getHeight() * 0.55, hit.getZ(),
+                        10, 0.12, 0.16, 0.12, 0.025);
+                world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, hit.getX(), hit.getY() + hit.getHeight() * 0.5, hit.getZ(),
+                        5, 0.10, 0.12, 0.10, 0.012);
+                shot.damage *= 0.88;
+                shot.position = next.add(shot.velocity.normalize().multiply(radius + 0.12));
             }
             HitResult blockHit = world.raycast(new RaycastContext(shot.position, next,
                     RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, owner));
@@ -174,6 +183,7 @@ public final class CoinSystem {
         Vec3d position, velocity; int age, blocksPenetrated;
         final CoinVisualEntity visual;
         float spin;
+        final Set<UUID> hitEntities = new HashSet<>();
         int bounces;
         final int maxBounces = 5;
         Shot(UUID owner, ServerWorld world, Vec3d position, Vec3d velocity, double damage, boolean precision, boolean railgun) {
@@ -181,6 +191,7 @@ public final class CoinSystem {
             this.damage=damage; this.precision=precision; this.railgun=railgun;
             this.visual = new CoinVisualEntity(KatanaOfDarkness.COIN_VISUAL, world);
             this.visual.refreshPositionAndAngles(position.x, position.y, position.z, 0.0F, 0.0F);
+            this.visual.setLarge(precision);
             this.visual.setNoGravity(true);
             this.visual.setInvulnerable(true);
             this.visual.setVelocity(velocity);
