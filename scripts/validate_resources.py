@@ -72,6 +72,10 @@ if jars:
                 "dev/katanaofdarkness/client/render/ShadowCloneEntityRenderer.class",
                 "dev/katanaofdarkness/entity/SiphonLinkEntity.class",
                 "dev/katanaofdarkness/client/render/SiphonLinkEntityRenderer.class",
+                "dev/katanaofdarkness/entity/LightningVisualEntity.class",
+                "dev/katanaofdarkness/client/render/LightningVisualEntityRenderer.class",
+                "dev/katanaofdarkness/entity/CoinImpactVisualEntity.class",
+                "dev/katanaofdarkness/client/render/CoinImpactVisualEntityRenderer.class",
             ]
             missing = [entry for entry in required if entry not in names]
             missing_classes = [entry for entry in required_classes if entry not in names]

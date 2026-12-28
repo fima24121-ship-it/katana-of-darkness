@@ -6,7 +6,6 @@ import dev.katanaofdarkness.entity.BlackHoleVisualEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -72,8 +71,6 @@ public final class BlackHoleSystem {
                     target.setVelocity(Vec3d.ZERO);
                     target.velocityModified = true;
                 }
-                world.spawnParticles(ParticleTypes.PORTAL, center.x, center.y, center.z,
-                        8, 0.7, 0.7, 0.7, 0.06);
                 return false;
             }
 
@@ -102,9 +99,7 @@ public final class BlackHoleSystem {
 
             if (!singularity.finished) {
                 singularity.finished = true;
-                world.spawnParticles(ParticleTypes.FLASH, center.x, center.y, center.z, 1, 0, 0, 0, 0);
-                world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, center.x, center.y, center.z,
-                        5, 1.2, 1.2, 1.2, 0.02);
+                VfxManager.coinImpact(world, center, true);
 
                 Box shockArea = new Box(center, center).expand(KodConfig.values.blackHoleShockwaveRadius);
                 for (LivingEntity target : world.getEntitiesByClass(LivingEntity.class, shockArea,
