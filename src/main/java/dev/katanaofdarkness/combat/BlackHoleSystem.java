@@ -32,6 +32,8 @@ public final class BlackHoleSystem {
                 Box freeze = new Box(c, c).expand(40);
                 for (LivingEntity target : world.getEntitiesByClass(LivingEntity.class, freeze,
                         e -> e != owner && e.isAlive())) {
+                    Vec3d locked = s.frozenPositions.computeIfAbsent(target.getUuid(), id -> target.getPos());
+                    target.refreshPositionAndAngles(locked.x, locked.y, locked.z, target.getYaw(), target.getPitch());
                     target.setVelocity(Vec3d.ZERO);
                     target.velocityModified = true;
                 }
@@ -86,6 +88,7 @@ public final class BlackHoleSystem {
     }
     private static final class Singularity {
         final ServerWorld world; final Vec3d center; final long start; boolean finished;
+        final Map<UUID, Vec3d> frozenPositions = new HashMap<>();
         Singularity(ServerWorld world, Vec3d center,long start){this.world=world;this.center=center;this.start=start;}
     }
 }
