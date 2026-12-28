@@ -235,6 +235,7 @@ public final class CoinSystem {
                 * CoinChargeMath.precisionMultiplier(successful, finisher, KodConfig.values);
         coin.finisher = finisher;
         coin.activated = true;
+        shot.railgun = false; // A coin-trigger interaction never drills terrain.
         coin.age = 0;
         coin.travelled = 0.0;
         coin.velocity = shot.velocity.normalize().multiply(1.05).add(0, 0.08, 0);
@@ -362,7 +363,8 @@ public final class CoinSystem {
     }
 
     private static final class Shot {
-        final UUID owner; final ServerWorld world; double damage; final boolean precision, railgun, finisher;
+        final UUID owner; final ServerWorld world; double damage; final boolean precision, finisher;
+        boolean railgun;
         boolean finisherDetonated;
         Vec3d position, velocity; int age, blocksPenetrated;
         final CoinVisualEntity visual;
