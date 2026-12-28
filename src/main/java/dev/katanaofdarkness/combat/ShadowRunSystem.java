@@ -36,10 +36,18 @@ public final class ShadowRunSystem {
                 BOOSTED.add(player.getUuid());
                 world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, player.getX(), player.getY(), player.getZ(), 18, .45, .2, .45, .06);
             }
-            if (player.isSprinting()) {
-                Vec3d v = player.getVelocity();
+            float yaw = player.getYaw() * ((float) Math.PI / 180.0F);
+            Vec3d forward = new Vec3d(-Math.sin(yaw), 0, Math.cos(yaw));
+            Vec3d strafe = new Vec3d(Math.cos(yaw), 0, Math.sin(yaw));
+            Vec3d input = forward.multiply(player.forwardSpeed).add(strafe.multiply(player.sidewaysSpeed));
+            if (input.lengthSquared() > 0.001) {
                 double speed = Math.max(0.05, (KodConfig.values.shadowRunSpeed - 1.0) * 0.25);
-                player.addVelocity(look.x * speed, Math.max(-0.02, look.y * speed), look.z * speed);
+                Vec3d movement = input.normalize().multiply(speed);
+                player.addVelocity(movement.x, 0, movement.z);
+                player.velocityModified = true;
+            }
+            if (!player.isOnGround() && player.isSneaking()) {
+                player.addVelocity(0, -0.10, 0);
                 player.velocityModified = true;
             }
             if (player.isOnGround() && player.forwardSpeed > 0) player.jump();
