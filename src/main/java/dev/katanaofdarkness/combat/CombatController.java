@@ -39,7 +39,7 @@ public final class CombatController {
     }
 
     public static void activate(PlayerEntity player, int ability) {
-        if (!(player.getWorld() instanceof ServerWorld)) return;
+        if (!(player.getWorld() instanceof ServerWorld) || !hasKatana(player)) return;
         switch (ability) {
             case 1 -> dash(player);
             case 2 -> shadowRun(player);
@@ -50,7 +50,7 @@ public final class CombatController {
     }
 
     public static void melee(PlayerEntity player) {
-        if (cooling(player, "melee", KodConfig.values.meleeCooldownTicks)) return;
+        if (!hasKatana(player) || cooling(player, "melee", KodConfig.values.meleeCooldownTicks)) return;
         ServerWorld world = (ServerWorld) player.getWorld();
         int stage = ComboSystem.next(player, tick);
         Vec3d look = player.getRotationVec(1.0F).normalize();
@@ -98,6 +98,11 @@ public final class CombatController {
         if (cooling(player, "hole", KodConfig.values.blackHoleCooldownTicks)) return;
         BlackHoleSystem.start(player, tick);
         SoundManager.singularity(player);
+    }
+
+    private static boolean hasKatana(PlayerEntity player) {
+        return player.getMainHandStack().isOf(dev.katanaofdarkness.KatanaOfDarkness.KATANA)
+                || player.getOffHandStack().isOf(dev.katanaofdarkness.KatanaOfDarkness.KATANA);
     }
 
     private static boolean cooling(PlayerEntity player, String ability, int duration) {
