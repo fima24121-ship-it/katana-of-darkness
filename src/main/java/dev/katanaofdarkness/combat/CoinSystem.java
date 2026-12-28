@@ -29,15 +29,17 @@ public final class CoinSystem {
     private CoinSystem() {}
 
     public static void fire(PlayerEntity player, int chargeTicks, boolean precision) {
-        if (!(player.getWorld() instanceof ServerWorld world)) return;
+        if (!(player.getWorld() instanceof ServerWorld world)
+                || (!player.getMainHandStack().isOf(KatanaOfDarkness.KATANA)
+                && !player.getOffHandStack().isOf(KatanaOfDarkness.KATANA))) return;
         long now = world.getTime();
         long cooldown = precision ? KodConfig.values.precisionCooldownTicks : KodConfig.values.coinCooldownTicks;
         if (now < FIRE_COOLDOWN.getOrDefault(player.getUuid(), 0L)) return;
-        FIRE_COOLDOWN.put(player.getUuid(), now + cooldown);
         int coins = precision ? 1 : chargeTicks >= 15 ? 9 : chargeTicks >= 10 ? 6 : chargeTicks >= 5 ? 3 : 1;
         long active = SHOTS.stream().filter(s -> s.owner.equals(player.getUuid())).count();
         coins = (int) Math.min(coins, Math.max(0, KodConfig.values.maxActiveCoins - active));
         if (coins <= 0) return;
+        FIRE_COOLDOWN.put(player.getUuid(), now + cooldown);
         int precisionCount = PRECISION_HITS.getOrDefault(player.getUuid(), 0);
         boolean precisionFinal = precision && precisionCount >= KodConfig.values.precisionSuccessfulHits - 1;
         double multiplier = precision ? (precisionFinal ? 50.0 : 1.0 + Math.min(9, precisionCount) * 0.22)
@@ -72,9 +74,9 @@ public final class CoinSystem {
             LivingEntity hit = world.getEntitiesByClass(LivingEntity.class, hitBox,
                     e -> e.isAlive() && !e.getUuid().equals(shot.owner)).stream().findFirst().orElse(null);
             if (hit != null) {
-                hit.damage(owner == null ? net.minecraft.entity.damage.DamageSource.MAGIC
+                boolean damaged = hit.damage(owner == null ? net.minecraft.entity.damage.DamageSource.MAGIC
                         : net.minecraft.entity.damage.DamageSource.player(owner), (float) shot.damage);
-                if (shot.precision) {
+                if (shot.precision && damaged) {
                     int count = PRECISION_HITS.getOrDefault(shot.owner, 0) + 1;
                     if (count >= KodConfig.values.precisionSuccessfulHits) PRECISION_HITS.remove(shot.owner);
                     else PRECISION_HITS.put(shot.owner, count);
@@ -96,6 +98,7 @@ public final class CoinSystem {
                     continue;
                 }
                 impact(world, next, shot);
+                shot.visual.remove(Entity.RemovalReason.DISCARDED);
                 iterator.remove();
                 continue;
             }
