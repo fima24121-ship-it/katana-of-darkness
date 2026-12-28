@@ -48,5 +48,24 @@ public final class KodConfig {
         public int blackHoleChargeTicks = 70;
         public int blackHoleDurationTicks = 200;
         public int blackHoleTerrainRadius = 15;
+        public double dashDistance = 15.0;
+        public double meleeFirstKnockback = 0.35;
+        public double meleeFinalKnockback = 0.75;
+        public int coinThreeChargeTicks = 5;
+        public int coinSixChargeTicks = 10;
+        public int coinNineChargeTicks = 15;
+        public double coinThreeMultiplier = 3.0;
+        public double coinSixMultiplier = 10.0;
+        public double coinNineMultiplier = 50.0;
+        public double coinSpeed = 2.8;
+        public double coinChargeSpeedBonus = 0.012;
+        public double coinSpread = 0.025;
+        public double precisionProgressiveStep = 0.22;
+        public double precisionFinalMultiplier = 50.0;
+        public int railgunTerrainPenetrationBlocks = 5;
+        public double blackHoleFreezeRadius = 40.0;
+        public int blackHoleFreezeTicks = 20;
+        public double blackHoleShockwaveRadius = 24.0;
+        public double blackHoleShockwaveDamage = 18.0;
     }
 }
