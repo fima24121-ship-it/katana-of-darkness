@@ -1,8 +1,11 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "0": "katana_of_darkness:item/katana_of_darkness",
-    "particle": "katana_of_darkness:item/katana_of_darkness"
+    "blade": "katana_of_darkness:item/blade",
+    "grip": "katana_of_darkness:item/grip",
+    "cannon": "katana_of_darkness:item/cannon",
+    "chain": "katana_of_darkness:item/chain",
+    "particle": "katana_of_darkness:item/blade"
   },
   "elements": [
     {
@@ -19,22 +22,22 @@
       ],
       "faces": {
         "north": {
-          "texture": "#0"
+          "texture": "#blade"
         },
         "south": {
-          "texture": "#0"
+          "texture": "#blade"
         },
         "east": {
-          "texture": "#0"
+          "texture": "#blade"
         },
         "west": {
-          "texture": "#0"
+          "texture": "#blade"
         },
         "up": {
-          "texture": "#0"
+          "texture": "#blade"
         },
         "down": {
-          "texture": "#0"
+          "texture": "#blade"
         }
       }
     },
@@ -52,22 +55,22 @@
       ],
       "faces": {
         "north": {
-          "texture": "#0"
+          "texture": "#blade"
         },
         "south": {
-          "texture": "#0"
+          "texture": "#blade"
         },
         "east": {
-          "texture": "#0"
+          "texture": "#blade"
         },
         "west": {
-          "texture": "#0"
+          "texture": "#blade"
         },
         "up": {
-          "texture": "#0"
+          "texture": "#blade"
         },
         "down": {
-          "texture": "#0"
+          "texture": "#blade"
         }
       }
     },
@@ -85,22 +88,22 @@
       ],
       "faces": {
         "north": {
-          "texture": "#0"
+          "texture": "#blade"
         },
         "south": {
-          "texture": "#0"
+          "texture": "#blade"
         },
         "east": {
-          "texture": "#0"
+          "texture": "#blade"
         },
         "west": {
-          "texture": "#0"
+          "texture": "#blade"
         },
         "up": {
-          "texture": "#0"
+          "texture": "#blade"
         },
         "down": {
-          "texture": "#0"
+          "texture": "#blade"
         }
       }
     },
@@ -118,22 +121,22 @@
       ],
       "faces": {
         "north": {
-          "texture": "#0"
+          "texture": "#cannon"
         },
         "south": {
-          "texture": "#0"
+          "texture": "#cannon"
         },
         "east": {
-          "texture": "#0"
+          "texture": "#cannon"
         },
         "west": {
-          "texture": "#0"
+          "texture": "#cannon"
         },
         "up": {
-          "texture": "#0"
+          "texture": "#cannon"
         },
         "down": {
-          "texture": "#0"
+          "texture": "#cannon"
         }
       }
     },
@@ -151,22 +154,22 @@
       ],
       "faces": {
         "north": {
-          "texture": "#0"
+          "texture": "#grip"
         },
         "south": {
-          "texture": "#0"
+          "texture": "#grip"
         },
         "east": {
-          "texture": "#0"
+          "texture": "#grip"
         },
         "west": {
-          "texture": "#0"
+          "texture": "#grip"
         },
         "up": {
-          "texture": "#0"
+          "texture": "#grip"
         },
         "down": {
-          "texture": "#0"
+          "texture": "#grip"
         }
       }
     },
@@ -184,22 +187,22 @@
       ],
       "faces": {
         "north": {
-          "texture": "#0"
+          "texture": "#cannon"
         },
         "south": {
-          "texture": "#0"
+          "texture": "#cannon"
         },
         "east": {
-          "texture": "#0"
+          "texture": "#cannon"
         },
         "west": {
-          "texture": "#0"
+          "texture": "#cannon"
         },
         "up": {
-          "texture": "#0"
+          "texture": "#cannon"
         },
         "down": {
-          "texture": "#0"
+          "texture": "#cannon"
         }
       }
     },
@@ -217,22 +220,22 @@
       ],
       "faces": {
         "north": {
-          "texture": "#0"
+          "texture": "#cannon"
         },
         "south": {
-          "texture": "#0"
+          "texture": "#cannon"
         },
         "east": {
-          "texture": "#0"
+          "texture": "#cannon"
         },
         "west": {
-          "texture": "#0"
+          "texture": "#cannon"
         },
         "up": {
-          "texture": "#0"
+          "texture": "#cannon"
         },
         "down": {
-          "texture": "#0"
+          "texture": "#cannon"
         }
       }
     },
@@ -250,22 +253,22 @@
       ],
       "faces": {
         "north": {
-          "texture": "#0"
+          "texture": "#chain"
         },
         "south": {
-          "texture": "#0"
+          "texture": "#chain"
         },
         "east": {
-          "texture": "#0"
+          "texture": "#chain"
         },
         "west": {
-          "texture": "#0"
+          "texture": "#chain"
         },
         "up": {
-          "texture": "#0"
+          "texture": "#chain"
         },
         "down": {
-          "texture": "#0"
+          "texture": "#chain"
         }
       }
     },
@@ -283,22 +286,154 @@
       ],
       "faces": {
         "north": {
-          "texture": "#0"
+          "texture": "#chain"
         },
         "south": {
-          "texture": "#0"
+          "texture": "#chain"
         },
         "east": {
-          "texture": "#0"
+          "texture": "#chain"
         },
         "west": {
-          "texture": "#0"
+          "texture": "#chain"
         },
         "up": {
-          "texture": "#0"
+          "texture": "#chain"
         },
         "down": {
-          "texture": "#0"
+          "texture": "#chain"
+        }
+      }
+    },
+    {
+      "name": "chain link middle",
+      "from": [
+        9,
+        14,
+        8
+      ],
+      "to": [
+        11,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#chain"
+        },
+        "south": {
+          "texture": "#chain"
+        },
+        "east": {
+          "texture": "#chain"
+        },
+        "west": {
+          "texture": "#chain"
+        },
+        "up": {
+          "texture": "#chain"
+        },
+        "down": {
+          "texture": "#chain"
+        }
+      }
+    },
+    {
+      "name": "chain link end",
+      "from": [
+        10,
+        13,
+        8
+      ],
+      "to": [
+        12,
+        15,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#chain"
+        },
+        "south": {
+          "texture": "#chain"
+        },
+        "east": {
+          "texture": "#chain"
+        },
+        "west": {
+          "texture": "#chain"
+        },
+        "up": {
+          "texture": "#chain"
+        },
+        "down": {
+          "texture": "#chain"
+        }
+      }
+    },
+    {
+      "name": "void pendant",
+      "from": [
+        10,
+        14,
+        9
+      ],
+      "to": [
+        14,
+        16,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#chain"
+        },
+        "south": {
+          "texture": "#chain"
+        },
+        "east": {
+          "texture": "#chain"
+        },
+        "west": {
+          "texture": "#chain"
+        },
+        "up": {
+          "texture": "#chain"
+        },
+        "down": {
+          "texture": "#chain"
+        }
+      }
+    },
+    {
+      "name": "muzzle silver rim",
+      "from": [
+        4,
+        11,
+        2
+      ],
+      "to": [
+        8,
+        13,
+        4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cannon"
+        },
+        "south": {
+          "texture": "#cannon"
+        },
+        "east": {
+          "texture": "#cannon"
+        },
+        "west": {
+          "texture": "#cannon"
+        },
+        "up": {
+          "texture": "#cannon"
+        },
+        "down": {
+          "texture": "#cannon"
         }
       }
     }
