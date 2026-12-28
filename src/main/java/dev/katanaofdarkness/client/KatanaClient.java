@@ -6,6 +6,7 @@ import dev.katanaofdarkness.client.render.CoinVisualEntityRenderer;
 import dev.katanaofdarkness.client.render.SlashVisualEntityRenderer;
 import dev.katanaofdarkness.client.render.BlackHoleVisualEntityRenderer;
 import dev.katanaofdarkness.client.render.ShadowCloneEntityRenderer;
+import dev.katanaofdarkness.client.render.SiphonLinkEntityRenderer;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -31,6 +32,7 @@ public final class KatanaClient implements ClientModInitializer {
         EntityRendererRegistry.register(KatanaOfDarkness.SLASH_VISUAL, SlashVisualEntityRenderer::new);
         EntityRendererRegistry.register(KatanaOfDarkness.BLACK_HOLE_VISUAL, BlackHoleVisualEntityRenderer::new);
         EntityRendererRegistry.register(KatanaOfDarkness.SHADOW_CLONE, ShadowCloneEntityRenderer::new);
+        EntityRendererRegistry.register(KatanaOfDarkness.SIPHON_LINK, SiphonLinkEntityRenderer::new);
         dash = bind("key.kod.dash", GLFW.GLFW_KEY_V);
         shadow = bind("key.kod.shadow_run", GLFW.GLFW_KEY_Z);
         siphon = bind("key.kod.black_flame", GLFW.GLFW_KEY_G);

@@ -15,6 +15,8 @@ import net.minecraft.util.math.Vec3d;
 import dev.katanaofdarkness.KatanaOfDarkness;
 import dev.katanaofdarkness.entity.SlashVisualEntity;
 import dev.katanaofdarkness.entity.ShadowCloneEntity;
+import dev.katanaofdarkness.entity.SiphonLinkEntity;
+import java.util.Comparator;
 import net.minecraft.entity.MovementType;
 import java.util.Map;
 import java.util.UUID;
@@ -171,13 +173,26 @@ public final class CombatController {
                 else if (tick % 20 == 0) {
                     Box box = player.getBoundingBox().expand(KodConfig.values.siphonRadius);
                     double healed = 0;
-                    for (LivingEntity target : world.getEntitiesByClass(LivingEntity.class, box,
-                            entity -> entity != player && entity.isAlive())) {
+                    java.util.List<LivingEntity> targets = world.getEntitiesByClass(LivingEntity.class, box,
+                            entity -> entity != player && entity.isAlive()).stream()
+                            .sorted(Comparator.comparingDouble(entity -> entity.squaredDistanceTo(player)))
+                            .toList();
+                    int renderedLinks = 0;
+                    for (LivingEntity target : targets) {
                         float requested = (float) (KodConfig.values.siphonDamagePerSecond
                                 + target.getMaxHealth() * KodConfig.values.siphonMaxHealthFractionPerSecond);
                         float before = target.getHealth();
                         target.damage(DamageSource.MAGIC, requested);
                         healed += Math.max(0.0F, before - target.getHealth());
+                        if (renderedLinks < 8) {
+                            SiphonLinkEntity link = new SiphonLinkEntity(KatanaOfDarkness.SIPHON_LINK, world);
+                            double targetY = target.getY() + target.getHeight() * 0.55;
+                            link.refreshPositionAndAngles(target.getX(), targetY, target.getZ(), 0.0F, 0.0F);
+                            link.setOrigin(player.getX(), player.getY() + 1.0, player.getZ());
+                            link.setLifetime(20);
+                            world.spawnEntity(link);
+                            renderedLinks++;
+                        }
                     }
                     if (healed > 0) player.heal((float) Math.min(healed, 8.0));
                 }
