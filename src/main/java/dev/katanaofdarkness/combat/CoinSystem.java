@@ -12,6 +12,9 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.HitResult;
+import net.minecraft.world.RaycastContext;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -79,7 +82,7 @@ public final class CoinSystem {
             Shot shot = iterator.next();
             if (shot.world != world) continue;
             shot.age++;
-            Vec3d next = shot.position.add(shot.velocity);
+            // Coins are physical projectiles: gravity, drag and swept block collision.\n            shot.velocity = shot.velocity.add(0, -0.012, 0).multiply(0.992);\n            Vec3d next = shot.position.add(shot.velocity);
             double radius = shot.precision ? 0.48 : 0.32;
             Box hitBox = new Box(next.x - radius, next.y - radius, next.z - radius,
                     next.x + radius, next.y + radius, next.z + radius);
@@ -99,26 +102,50 @@ public final class CoinSystem {
                 iterator.remove();
                 continue;
             }
-            BlockPos block = new BlockPos(next);
-            if (!world.getBlockState(block).isAir()) {
+            HitResult blockHit = world.raycast(new RaycastContext(shot.position, next,
+                    RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, owner));
+            if (blockHit.getType() == HitResult.Type.BLOCK) {
+                BlockHitResult hitResult = (BlockHitResult) blockHit;
+                BlockPos block = hitResult.getBlockPos();
                 if (shot.railgun && KodConfig.values.allowTerrainDestruction && owner != null
                         && world.canPlayerModifyAt(owner, block)
-                        && world.getBlockState(block).getHardness(world, block) >= 0 && shot.blocksPenetrated < KodConfig.values.railgunTerrainPenetrationBlocks) {
+                        && world.getBlockState(block).getHardness(world, block) >= 0
+                        && shot.blocksPenetrated < KodConfig.values.railgunTerrainPenetrationBlocks) {
                     world.breakBlock(block, true, owner);
                     shot.blocksPenetrated++;
-                    shot.position = next;
-                    shot.visual.setPosition(next.x, next.y, next.z);
-                    continue;
+                    shot.position = hitResult.getPos().add(shot.velocity.normalize().multiply(0.08));
+                } else {
+                    if (shot.bounces >= shot.maxBounces) {
+                        impact(world, hitResult.getPos(), shot);
+                        shot.visual.remove(Entity.RemovalReason.DISCARDED);
+                        iterator.remove();
+                        continue;
+                    }
+                    Vec3d normal = new Vec3d(hitResult.getSide().getOffsetX(),
+                            hitResult.getSide().getOffsetY(), hitResult.getSide().getOffsetZ());
+                    double normalSpeed = shot.velocity.dotProduct(normal);
+                    shot.velocity = shot.velocity.subtract(normal.multiply(2.0 * normalSpeed)).multiply(0.78);
+                    if (hitResult.getSide().getAxis() == net.minecraft.util.math.Direction.Axis.Y) {
+                        shot.velocity = new Vec3d(shot.velocity.x, shot.velocity.y * 0.82, shot.velocity.z);
+                    }
+                    shot.position = hitResult.getPos().add(normal.multiply(0.055));
+                    shot.bounces++;
+                    world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, hitResult.getPos().x, hitResult.getPos().y,
+                            hitResult.getPos().z, 8, 0.08, 0.08, 0.08, 0.025);
+                    world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, hitResult.getPos().x, hitResult.getPos().y,
+                            hitResult.getPos().z, 5, 0.06, 0.06, 0.06, 0.015);
                 }
-                impact(world, next, shot);
+            } else {
+                shot.position = next;
+            }
+            shot.visual.setPosition(shot.position.x, shot.position.y, shot.position.z);
+            shot.visual.setVelocity(shot.velocity);
+            world.spawnParticles(ParticleTypes.END_ROD, shot.position.x, shot.position.y, shot.position.z, 1, 0, 0, 0, 0);
+            if (shot.age > 100 || shot.velocity.lengthSquared() < 0.012) {
+                impact(world, shot.position, shot);
                 shot.visual.remove(Entity.RemovalReason.DISCARDED);
                 iterator.remove();
-                continue;
             }
-            shot.position = next;
-            shot.visual.setPosition(next.x, next.y, next.z);
-            world.spawnParticles(ParticleTypes.END_ROD, next.x, next.y, next.z, 1, 0, 0, 0, 0);
-            if (shot.age > 70) { shot.visual.remove(Entity.RemovalReason.DISCARDED); iterator.remove(); }
         }
     }
 
@@ -140,6 +167,8 @@ public final class CoinSystem {
         final UUID owner; final ServerWorld world; final double damage; final boolean precision, railgun;
         Vec3d position, velocity; int age, blocksPenetrated;
         final ItemEntity visual;
+        int bounces;
+        final int maxBounces = 5;
         Shot(UUID owner, ServerWorld world, Vec3d position, Vec3d velocity, double damage, boolean precision, boolean railgun) {
             this.owner=owner; this.world=world; this.position=position; this.velocity=velocity;
             this.damage=damage; this.precision=precision; this.railgun=railgun;
@@ -147,6 +176,7 @@ public final class CoinSystem {
             this.visual.setPickupDelay(32767);
             this.visual.setNoGravity(true);
             this.visual.setInvulnerable(true);
+            this.visual.setVelocity(velocity);
         }
     }
 }
