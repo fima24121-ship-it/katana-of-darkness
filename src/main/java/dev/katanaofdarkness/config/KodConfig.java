@@ -1,0 +1,42 @@
+package dev.katanaofdarkness.config;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import net.fabricmc.loader.api.FabricLoader;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+public final class KodConfig {
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("katana-of-darkness.json");
+    public static Values values = new Values();
+    private KodConfig() {}
+    public static void load() {
+        try {
+            if (Files.exists(FILE)) values = GSON.fromJson(Files.readString(FILE), Values.class);
+            else save();
+            if (values == null) values = new Values();
+        } catch (Exception e) { values = new Values(); }
+    }
+    public static void save() { try { Files.createDirectories(FILE.getParent()); Files.writeString(FILE, GSON.toJson(values)); } catch (IOException ignored) {} }
+    public static final class Values {
+        public int meleeCooldownTicks = 7;
+        public double meleeDamage = 8.0;
+        public double meleeRange = 3.2;
+        public int dashCooldownTicks = 50;
+        public double dashSpeed = 2.15;
+        public int shadowRunDurationTicks = 200;
+        public int shadowRunCooldownTicks = 900;
+        public double shadowRunSpeed = 1.65;
+        public int siphonCooldownTicks = 1200;
+        public double siphonRadius = 30.0;
+        public double siphonDamagePerSecond = 2.0;
+        public double siphonMaxHealthFractionPerSecond = 0.03;
+        public int blackHoleCooldownTicks = 2400;
+        public double blackHoleRadius = 50.0;
+        public double blackHoleDamagePerSecond = 6.0;
+        public boolean allowTerrainDestruction = false;
+        public int maxActiveCoins = 9;
+    }
+}
