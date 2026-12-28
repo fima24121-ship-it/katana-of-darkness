@@ -5,6 +5,7 @@ import dev.katanaofdarkness.config.KodConfig;
 import dev.katanaofdarkness.item.DarknessKatanaItem;
 import dev.katanaofdarkness.entity.CoinVisualEntity;
 import dev.katanaofdarkness.entity.SlashVisualEntity;
+import dev.katanaofdarkness.entity.BlackHoleVisualEntity;
 import dev.katanaofdarkness.network.KodNetwork;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
@@ -39,6 +40,12 @@ public final class KatanaOfDarkness implements ModInitializer {
             EntityType.Builder.create(SlashVisualEntity::new, SpawnGroup.MISC)
                     .setDimensions(4.8F, 4.8F).maxTrackingRange(64).trackingTickInterval(1)
                     .disableSaving().build("slash_visual"));
+
+    public static final EntityType<BlackHoleVisualEntity> BLACK_HOLE_VISUAL = Registry.register(Registry.ENTITY_TYPE,
+            new Identifier(MOD_ID, "black_hole_visual"),
+            EntityType.Builder.create(BlackHoleVisualEntity::new, SpawnGroup.MISC)
+                    .setDimensions(6.5F, 6.5F).maxTrackingRange(80).trackingTickInterval(1)
+                    .disableSaving().build("black_hole_visual"));
 
     @Override public void onInitialize() {
         KodConfig.load();

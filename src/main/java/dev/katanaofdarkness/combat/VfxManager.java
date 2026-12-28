@@ -15,31 +15,30 @@ public final class VfxManager {
     /** Layered orbital core used by the ultimate; particle counts stay bounded per tick. */
     public static void singularity(ServerWorld world, Vec3d center, long age) {
         double rotation = age * 0.12;
-        world.spawnParticles(ParticleTypes.PORTAL, center.x, center.y, center.z, 10, 0.45, 0.45, 0.45, 0.08);
-        world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, center.x, center.y, center.z, 5, 0.28, 0.28, 0.28, 0.025);
-        for (int ring = 0; ring < 3; ring++) {
-            double radius = 1.8 + ring * 0.9;
-            double y = Math.sin(rotation + ring * 1.1) * (0.25 + ring * 0.12);
-            for (int i = 0; i < 16; i++) {
-                double angle = rotation + i * Math.PI * 2.0 / 16.0 + ring * 0.7;
+        world.spawnParticles(ParticleTypes.PORTAL, center.x, center.y, center.z, 4, 0.35, 0.35, 0.35, 0.05);
+        world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, center.x, center.y, center.z, 2, 0.22, 0.22, 0.22, 0.015);
+        // The 3D singularity mesh supplies the large shell; particles are restrained accents.
+        for (int ring = 0; ring < 2; ring++) {
+            double radius = 1.9 + ring * 0.85;
+            double y = Math.sin(rotation + ring * 1.1) * (0.20 + ring * 0.10);
+            for (int i = 0; i < 10; i++) {
+                double angle = rotation + i * Math.PI * 2.0 / 10.0 + ring * 0.7;
                 double x = center.x + Math.cos(angle) * radius;
                 double z = center.z + Math.sin(angle) * radius;
                 world.spawnParticles(ring == 1 ? ParticleTypes.END_ROD : ParticleTypes.SOUL,
                         x, center.y + y, z, 1, 0, 0, 0, 0);
             }
         }
-        // Rotating 4-block energy shell: 32 evenly distributed points per tick.
-        for (int i = 0; i < 32; i++) {
-            double vertical = 1.0 - 2.0 * (i + 0.5) / 32.0;
+        for (int i = 0; i < 14; i++) {
+            double vertical = 1.0 - 2.0 * (i + 0.5) / 14.0;
             double horizontal = Math.sqrt(1.0 - vertical * vertical);
             double angle = i * 2.399963229728653 + rotation;
-            double x = center.x + Math.cos(angle) * horizontal * 4.0;
-            double y = center.y + vertical * 4.0;
-            double z = center.z + Math.sin(angle) * horizontal * 4.0;
-            world.spawnParticles(i % 4 == 0 ? ParticleTypes.END_ROD : ParticleTypes.SOUL_FIRE_FLAME,
-                    x, y, z, 1, 0, 0, 0, 0);
+            world.spawnParticles(i % 3 == 0 ? ParticleTypes.END_ROD : ParticleTypes.SOUL_FIRE_FLAME,
+                    center.x + Math.cos(angle) * horizontal * 3.2,
+                    center.y + vertical * 3.2,
+                    center.z + Math.sin(angle) * horizontal * 3.2, 1, 0, 0, 0, 0);
         }
-        if (age % 5 == 0) ring(world, center, 4.2, ParticleTypes.ELECTRIC_SPARK, 28);
+        if (age % 10 == 0) ring(world, center, 4.0, ParticleTypes.ELECTRIC_SPARK, 16);
     }
 
     /** Five distinct vertical electric columns form the ultimate's closing lightning pattern. */

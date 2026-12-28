@@ -41,7 +41,7 @@ public final class BlackHoleSystem {
                 return false;
             }
             if (elapsed <= KodConfig.values.blackHoleDurationTicks) {
-                VfxManager.singularity(world, c, elapsed);
+                VfxManager.singularity(world, c, pullElapsed);
                 Box box = new Box(c, c).expand(KodConfig.values.blackHoleRadius);
                 for (LivingEntity target : world.getEntitiesByClass(LivingEntity.class, box,
                         e -> e != owner && e.isAlive())) {
@@ -50,7 +50,7 @@ public final class BlackHoleSystem {
                     double strength = Math.min(0.38, 7.5 / distance);
                     Vec3d force = delta.normalize().multiply(strength);
                     target.addVelocity(force.x, force.y, force.z);
-                    if (elapsed % 20 == 0) target.damage(net.minecraft.entity.damage.DamageSource.MAGIC,
+                    if (pullElapsed > 0 && pullElapsed % 20 == 0) target.damage(net.minecraft.entity.damage.DamageSource.MAGIC,
                             (float) KodConfig.values.blackHoleDamagePerSecond);
                 }
                 return false;
