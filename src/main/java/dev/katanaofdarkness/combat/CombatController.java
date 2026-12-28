@@ -137,7 +137,8 @@ public final class CombatController {
                             entity -> entity != player && entity.isAlive())) {
                         Vec3d pull = center.subtract(target.getPos());
                         double distance = Math.max(2.0, pull.length());
-                        target.addVelocity(pull.normalize().multiply(Math.min(0.42, 8.0 / distance)));
+                        Vec3d impulse = pull.normalize().multiply(Math.min(0.42, 8.0 / distance));
+                        target.addVelocity(impulse.x, impulse.y, impulse.z);
                         if (tick % 20 == 0) {
                             target.damage(DamageSource.MAGIC, (float) (KodConfig.values.blackHoleDamagePerSecond / 4.0));
                         }
