@@ -48,21 +48,15 @@ public final class CoinSystem {
         int verifiedChargeTicks = precision ? 0 : (int) Math.max(0, Math.min(60, now - chargeStarted));
         long cooldown = precision ? KodConfig.values.precisionCooldownTicks : KodConfig.values.coinCooldownTicks;
         if (now < FIRE_COOLDOWN.getOrDefault(player.getUuid(), 0L)) return;
-        int coins = precision ? 1
-                : verifiedChargeTicks >= KodConfig.values.coinNineChargeTicks ? 9
-                : verifiedChargeTicks >= KodConfig.values.coinSixChargeTicks ? 6
-                : verifiedChargeTicks >= KodConfig.values.coinThreeChargeTicks ? 3 : 1;
+        int coins = precision ? 1 : CoinChargeMath.coinCount(verifiedChargeTicks, KodConfig.values);
         long active = SHOTS.stream().filter(s -> s.owner.equals(player.getUuid())).count();
         if (active + coins > Math.max(1, KodConfig.values.maxActiveCoins)) return;
         FIRE_COOLDOWN.put(player.getUuid(), now + cooldown);
         int precisionCount = PRECISION_HITS.getOrDefault(player.getUuid(), 0);
         boolean precisionFinal = precision && precisionCount >= KodConfig.values.precisionSuccessfulHits - 1;
         double multiplier = precision
-                ? (precisionFinal ? KodConfig.values.precisionFinalMultiplier
-                : 1.0 + Math.min(9, precisionCount) * KodConfig.values.precisionProgressiveStep)
-                : coins == 9 ? KodConfig.values.coinNineMultiplier
-                : coins == 6 ? KodConfig.values.coinSixMultiplier
-                : coins == 3 ? KodConfig.values.coinThreeMultiplier : 1.0;
+                ? CoinChargeMath.precisionMultiplier(precisionCount, precisionFinal, KodConfig.values)
+                : CoinChargeMath.cannonMultiplier(coins, KodConfig.values);
         SoundManager.cannon(player, coins);
         Vec3d direction = player.getRotationVec(1.0F).normalize();
         Vec3d origin = player.getCameraPosVec(1.0F).add(direction.multiply(0.8));
