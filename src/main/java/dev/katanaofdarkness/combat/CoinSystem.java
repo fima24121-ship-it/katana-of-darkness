@@ -92,6 +92,7 @@ public final class CoinSystem {
                     world.breakBlock(block, true, owner);
                     shot.blocksPenetrated++;
                     shot.position = next;
+                    shot.visual.setPosition(next.x, next.y, next.z);
                     continue;
                 }
                 impact(world, next, shot);
