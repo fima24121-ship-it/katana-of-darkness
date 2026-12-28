@@ -8,8 +8,11 @@ import net.minecraft.util.Identifier;
 public final class KodNetwork {
     public static final Identifier ABILITY = new Identifier(KatanaOfDarkness.MOD_ID, "ability");
     public static final Identifier COIN_FIRE = new Identifier(KatanaOfDarkness.MOD_ID, "coin_fire");
+    public static final Identifier COIN_CHARGE = new Identifier(KatanaOfDarkness.MOD_ID, "coin_charge");
     private KodNetwork() {}
     public static void registerServerReceivers() {
+        ServerPlayNetworking.registerGlobalReceiver(COIN_CHARGE, (server, player, handler, buf, responseSender) ->
+                server.execute(() -> dev.katanaofdarkness.combat.CoinSystem.beginCharge(player)));
         ServerPlayNetworking.registerGlobalReceiver(ABILITY, (server, player, handler, buf, responseSender) -> {
             int ability = buf.readVarInt();
             server.execute(() -> CombatController.activate(player, ability));
