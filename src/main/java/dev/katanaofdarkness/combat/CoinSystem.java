@@ -21,20 +21,24 @@ public final class CoinSystem {
     private static final List<Shot> SHOTS = new ArrayList<>();
     private static final java.util.Map<UUID, Integer> PRECISION_HITS = new java.util.HashMap<>();
     private static final java.util.Map<UUID, Long> PRECISION_COOLDOWN = new java.util.HashMap<>();
+    private static final java.util.Map<UUID, Long> FIRE_COOLDOWN = new java.util.HashMap<>();
     private CoinSystem() {}
 
     public static void fire(PlayerEntity player, int chargeTicks, boolean precision) {
         if (!(player.getWorld() instanceof ServerWorld world)) return;
+        long now = world.getTime();
+        long cooldown = precision ? KodConfig.values.precisionCooldownTicks : KodConfig.values.coinCooldownTicks;
+        if (now < FIRE_COOLDOWN.getOrDefault(player.getUuid(), 0L)) return;
+        FIRE_COOLDOWN.put(player.getUuid(), now + cooldown);
         int coins = precision ? 1 : chargeTicks >= 15 ? 9 : chargeTicks >= 10 ? 6 : chargeTicks >= 5 ? 3 : 1;
+        long active = SHOTS.stream().filter(s -> s.owner.equals(player.getUuid())).count();
+        coins = (int) Math.min(coins, Math.max(0, KodConfig.values.maxActiveCoins - active));
+        if (coins <= 0) return;
         int precisionCount = PRECISION_HITS.getOrDefault(player.getUuid(), 0);
         boolean precisionFinal = precision && precisionCount >= KodConfig.values.precisionSuccessfulHits - 1;
         double multiplier = precision ? (precisionFinal ? 50.0 : 1.0 + Math.min(9, precisionCount) * 0.22)
                 : coins == 9 ? 50.0 : coins == 6 ? 10.0 : coins == 3 ? 3.0 : 1.0;
-        if (precision) {
-            long until = PRECISION_COOLDOWN.getOrDefault(player.getUuid(), 0L);
-            if (world.getTime() < until) return;
-            PRECISION_COOLDOWN.put(player.getUuid(), world.getTime() + KodConfig.values.precisionCooldownTicks);
-        }
+        SoundManager.cannon(player, coins);
         Vec3d direction = player.getRotationVec(1.0F).normalize();
         Vec3d origin = player.getCameraPosVec(1.0F).add(direction.multiply(0.8));
         for (int i = 0; i < coins; i++) {
@@ -77,10 +81,11 @@ public final class CoinSystem {
             if (!world.getBlockState(block).isAir()) {
                 if (shot.railgun && KodConfig.values.allowTerrainDestruction && owner != null
                         && world.canPlayerModifyAt(owner, block)
-                        && world.getBlockState(block).getHardness(world, block) >= 0) {
+                        && world.getBlockState(block).getHardness(world, block) >= 0 && shot.blocksPenetrated < 5) {
                     world.breakBlock(block, true, owner);
+                    shot.blocksPenetrated++;
                     shot.position = next;
-                    if (shot.age < 18) continue;
+                    continue;
                 }
                 impact(world, next, shot.railgun);
                 iterator.remove();
@@ -106,7 +111,7 @@ public final class CoinSystem {
 
     private static final class Shot {
         final UUID owner; final ServerWorld world; final double damage; final boolean precision, railgun;
-        Vec3d position, velocity; int age;
+        Vec3d position, velocity; int age, blocksPenetrated;
         Shot(UUID owner, ServerWorld world, Vec3d position, Vec3d velocity, double damage, boolean precision, boolean railgun) {
             this.owner=owner; this.world=world; this.position=position; this.velocity=velocity;
             this.damage=damage; this.precision=precision; this.railgun=railgun;
