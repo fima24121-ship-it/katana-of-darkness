@@ -26,16 +26,29 @@ public final class CoinSystem {
     private static final java.util.Map<UUID, Integer> PRECISION_HITS = new java.util.HashMap<>();
     private static final java.util.Map<UUID, Long> PRECISION_COOLDOWN = new java.util.HashMap<>();
     private static final java.util.Map<UUID, Long> FIRE_COOLDOWN = new java.util.HashMap<>();
+    private static final java.util.Map<UUID, Long> CHARGE_START = new java.util.HashMap<>();
     private CoinSystem() {}
 
-    public static void fire(PlayerEntity player, int chargeTicks, boolean precision) {
+    /** Records the beginning of a charge on the server; client-reported charge duration is never trusted. */
+    public static void beginCharge(PlayerEntity player) {
+        if (player.getWorld() instanceof ServerWorld world
+                && (player.getMainHandStack().isOf(KatanaOfDarkness.KATANA)
+                || player.getOffHandStack().isOf(KatanaOfDarkness.KATANA))) {
+            CHARGE_START.put(player.getUuid(), world.getTime());
+        }
+    }
+
+    public static void fire(PlayerEntity player, int ignoredClientChargeTicks, boolean precision) {
         if (!(player.getWorld() instanceof ServerWorld world)
                 || (!player.getMainHandStack().isOf(KatanaOfDarkness.KATANA)
                 && !player.getOffHandStack().isOf(KatanaOfDarkness.KATANA))) return;
         long now = world.getTime();
+        Long chargeStarted = precision ? null : CHARGE_START.remove(player.getUuid());
+        if (!precision && chargeStarted == null) return;
+        int verifiedChargeTicks = precision ? 0 : (int) Math.max(0, Math.min(60, now - chargeStarted));
         long cooldown = precision ? KodConfig.values.precisionCooldownTicks : KodConfig.values.coinCooldownTicks;
         if (now < FIRE_COOLDOWN.getOrDefault(player.getUuid(), 0L)) return;
-        int coins = precision ? 1 : chargeTicks >= 15 ? 9 : chargeTicks >= 10 ? 6 : chargeTicks >= 5 ? 3 : 1;
+        int coins = precision ? 1 : verifiedChargeTicks >= 15 ? 9 : verifiedChargeTicks >= 10 ? 6 : verifiedChargeTicks >= 5 ? 3 : 1;
         long active = SHOTS.stream().filter(s -> s.owner.equals(player.getUuid())).count();
         coins = (int) Math.min(coins, Math.max(0, KodConfig.values.maxActiveCoins - active));
         if (coins <= 0) return;
@@ -49,7 +62,7 @@ public final class CoinSystem {
         Vec3d origin = player.getCameraPosVec(1.0F).add(direction.multiply(0.8));
         for (int i = 0; i < coins; i++) {
             Vec3d spread = new Vec3d((i - (coins - 1) / 2.0) * 0.025, 0, 0);
-            Vec3d velocity = direction.add(spread).normalize().multiply(2.8 + chargeTicks * 0.012);
+            Vec3d velocity = direction.add(spread).normalize().multiply(2.8 + verifiedChargeTicks * 0.012);
             Shot shot = new Shot(player.getUuid(), world, origin, velocity, KodConfig.values.coinDamage * multiplier,
                     precision, coins == 9 || precisionFinal);
             world.spawnEntity(shot.visual);
