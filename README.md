@@ -47,7 +47,10 @@ After first launch, edit `config/katana-of-darkness.json`. Configuration include
 - Shadow Run duration, speed and cooldown
 - Siphon radius, damage, healing fraction, duration and cooldown
 - Black Hole radius, damage, duration, terrain radius and cooldown
-- Coin damage, active projectile limit, cannon cooldown and railgun impact values
+- Coin damage, active projectile limit, cannon cooldown, charge thresholds, projectile speed and spread
+- 3 / 6 / 9 coin multipliers, precision progression and final-shot multiplier
+- Railgun terrain penetration limit and impact values
+- Dash distance, combo knockback, black-hole freeze radius/duration and shockwave radius/damage
 - Precision hit requirement and cooldown
 - Optional terrain destruction (disabled by default)
 
