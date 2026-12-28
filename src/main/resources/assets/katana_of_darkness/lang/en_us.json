@@ -6,5 +6,6 @@
   "key.kod.black_hole": "Black Hole Ultimate (hold)",
   "key.kod.coin_fire": "Charge Coin Cannon",
   "key.kod.precision_coin": "Precision Coin",
-  "category.kod.controls": "Katana of Darkness"
+  "category.kod.controls": "Katana of Darkness",
+  "item.katana_of_darkness.dark_coin": "Dark Coin"
 }
