@@ -29,10 +29,16 @@ public final class BlackHoleSystem {
             long elapsed = tick - s.start;
             Vec3d c = s.center;
             if (elapsed < 20) {
+                Box freeze = new Box(c, c).expand(40);
+                for (LivingEntity target : world.getEntitiesByClass(LivingEntity.class, freeze,
+                        e -> e != owner && e.isAlive())) {
+                    target.setVelocity(Vec3d.ZERO);
+                    target.velocityModified = true;
+                }
                 world.spawnParticles(ParticleTypes.PORTAL, c.x, c.y, c.z, 24, 1.2, 1.2, 1.2, 0.12);
                 return false;
             }
-            if (elapsed <= 220) {
+            if (elapsed <= KodConfig.values.blackHoleDurationTicks) {
                 world.spawnParticles(ParticleTypes.SOUL, c.x, c.y, c.z, 14, 0.8, 0.8, 0.8, 0.08);
                 world.spawnParticles(ParticleTypes.SMOKE, c.x, c.y, c.z, 8, 0.6, 0.6, 0.6, 0.03);
                 Box box = new Box(c, c).expand(KodConfig.values.blackHoleRadius);
@@ -64,7 +70,7 @@ public final class BlackHoleSystem {
                     world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, c.x + i*1.3, c.y, c.z - i*0.8, 22, .3, 2, .3, .1);
                 }
             }
-            return elapsed > 230;
+            return elapsed > KodConfig.values.blackHoleDurationTicks + 10;
         });
     }
     private static void consumeEligibleTerrain(ServerWorld world, PlayerEntity owner, Vec3d center) {
