@@ -7,7 +7,6 @@ import dev.katanaofdarkness.entity.CoinVisualEntity;
 import net.minecraft.entity.LivingEntity;
 
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -163,10 +162,6 @@ public final class CoinSystem {
                 }
                 boolean damaged = hit.damage(owner == null ? net.minecraft.entity.damage.DamageSource.MAGIC
                         : net.minecraft.entity.damage.DamageSource.player(owner), (float) shot.damage);
-                world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, hit.getX(), hit.getY() + hit.getHeight() * 0.55, hit.getZ(),
-                        10, 0.12, 0.16, 0.12, 0.025);
-                world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, hit.getX(), hit.getY() + hit.getHeight() * 0.5, hit.getZ(),
-                        5, 0.10, 0.12, 0.10, 0.012);
                 shot.damage *= 0.88;
                 shot.position = next.add(shot.velocity.normalize().multiply(radius + 0.12));
             } else {
@@ -219,9 +214,8 @@ public final class CoinSystem {
     }
 
     private static void impact(ServerWorld world, Vec3d at, Shot shot) {
-        world.spawnParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, shot.finisher ? 8 : 2, 0.3, 0.3, 0.3, 0.04);
-        world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, at.x, at.y, at.z, shot.finisher ? 80 : 12,
-                shot.finisher ? 1.8 : 0.35, shot.finisher ? 1.8 : 0.35, shot.finisher ? 1.8 : 0.35, 0.035);
+        VfxManager.coinImpact(world, at, shot.finisher);
+        SoundManager.coinRicochet(world, at);
         if (shot.finisher) splash(world, at, shot.owner);
     }
 
@@ -307,6 +301,7 @@ public final class CoinSystem {
                 coin.velocity = coin.velocity.subtract(normal.multiply(2.0 * speed)).multiply(0.45);
                 coin.position = hit.getPos().add(normal.multiply(0.04));
                 coin.bounces++;
+                SoundManager.coinRicochet(world, hit.getPos());
                 if (coin.bounces > 2) {
                     coin.visual.remove(Entity.RemovalReason.DISCARDED);
                     iterator.remove();
@@ -333,10 +328,8 @@ public final class CoinSystem {
     }
 
     private static void specialImpact(ServerWorld world, Vec3d at, SpecialCoin coin) {
-        world.spawnParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, coin.finisher ? 7 : 2,
-                0.22, 0.22, 0.22, 0.025);
-        world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, at.x, at.y, at.z, coin.finisher ? 42 : 10,
-                coin.finisher ? 0.9 : 0.28, coin.finisher ? 0.9 : 0.28, coin.finisher ? 0.9 : 0.28, 0.025);
+        VfxManager.coinImpact(world, at, coin.finisher);
+        SoundManager.coinRicochet(world, at);
         if (coin.finisher) splash(world, at, coin.owner);
     }
 

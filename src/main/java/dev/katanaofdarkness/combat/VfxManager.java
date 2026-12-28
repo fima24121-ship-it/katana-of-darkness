@@ -2,12 +2,21 @@ package dev.katanaofdarkness.combat;
 
 import dev.katanaofdarkness.KatanaOfDarkness;
 import dev.katanaofdarkness.entity.LightningVisualEntity;
+import dev.katanaofdarkness.entity.CoinImpactVisualEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Vec3d;
 
 /** Spawns custom mesh-based 3D lightning instead of vanilla particle columns. */
 public final class VfxManager {
     private VfxManager() {}
+
+    public static void coinImpact(ServerWorld world, Vec3d at, boolean finisher) {
+        CoinImpactVisualEntity visual = new CoinImpactVisualEntity(KatanaOfDarkness.COIN_IMPACT_VISUAL, world);
+        visual.refreshPositionAndAngles(at.x, at.y, at.z, 0.0F, 0.0F);
+        visual.setFinisher(finisher);
+        visual.setLifetime(finisher ? 14 : 9);
+        world.spawnEntity(visual);
+    }
 
     public static void finalLightning(ServerWorld world, Vec3d center) {
         for (int strike = 0; strike < 5; strike++) {

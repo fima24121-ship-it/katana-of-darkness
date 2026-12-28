@@ -9,6 +9,7 @@ import dev.katanaofdarkness.entity.BlackHoleVisualEntity;
 import dev.katanaofdarkness.entity.ShadowCloneEntity;
 import dev.katanaofdarkness.entity.SiphonLinkEntity;
 import dev.katanaofdarkness.entity.LightningVisualEntity;
+import dev.katanaofdarkness.entity.CoinImpactVisualEntity;
 import dev.katanaofdarkness.network.KodNetwork;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
@@ -67,6 +68,12 @@ public final class KatanaOfDarkness implements ModInitializer {
             EntityType.Builder.create(LightningVisualEntity::new, SpawnGroup.MISC)
                     .setDimensions(0.2F, 12.0F).maxTrackingRange(80).trackingTickInterval(1)
                     .disableSaving().build("lightning_visual"));
+
+    public static final EntityType<CoinImpactVisualEntity> COIN_IMPACT_VISUAL = Registry.register(Registry.ENTITY_TYPE,
+            new Identifier(MOD_ID, "coin_impact_visual"),
+            EntityType.Builder.create(CoinImpactVisualEntity::new, SpawnGroup.MISC)
+                    .setDimensions(0.1F, 0.1F).maxTrackingRange(64).trackingTickInterval(1)
+                    .disableSaving().build("coin_impact_visual"));
 
     @Override public void onInitialize() {
         KodConfig.load();
