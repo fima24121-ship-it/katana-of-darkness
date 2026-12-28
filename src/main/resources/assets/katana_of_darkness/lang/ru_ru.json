@@ -3,6 +3,8 @@
   "key.kod.dash": "Рывок пустоты",
   "key.kod.shadow_run": "Теневой бег",
   "key.kod.black_flame": "Поглощение чёрным пламенем",
-  "key.kod.black_hole": "Чёрная дыра",
+  "key.kod.black_hole": "Чёрная дыра (удерживать)",
+  "key.kod.coin_fire": "Зарядить пушку монет",
+  "key.kod.precision_coin": "Точная монета",
   "category.kod.controls": "Катана тьмы"
 }
