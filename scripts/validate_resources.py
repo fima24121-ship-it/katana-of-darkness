@@ -19,8 +19,17 @@ for model_path in models:
                             "katana_fire.json", "katana_recoil.json"}:
         blade = next((element for element in model.get("elements", [])
                       if element.get("name") == "dark blade core"), None)
-        if blade is None or blade["to"][1] - blade["from"][1] < 20:
+        if blade is None or blade["to"][1] - blade["from"][1] < 8:
             errors.append(f"{model_path}: katana blade geometry is too short or missing")
+        for element in model.get("elements", []):
+            start, end = element.get("from", []), element.get("to", [])
+            if len(start) != 3 or len(end) != 3:
+                errors.append(f"{model_path}: {element.get('name', 'unnamed element')} has invalid coordinates")
+                continue
+            if any(value < 0 or value > 16 for value in start + end):
+                errors.append(f"{model_path}: {element.get('name', 'unnamed element')} exceeds the 0..16 item model bounds")
+            if any(start[i] >= end[i] for i in range(3)):
+                errors.append(f"{model_path}: {element.get('name', 'unnamed element')} has zero or negative volume")
         display = model.get("display", {})
         for hand_pose in ("firstperson_righthand", "firstperson_lefthand",
                           "thirdperson_righthand", "thirdperson_lefthand"):
@@ -47,7 +56,7 @@ if errors:
     print("\n".join(errors))
     raise SystemExit(1)
 
-print(f"Validated {len(models)} model JSON files and source texture references.")
+print(f"Validated {len(models)} model JSON files, 0..16 geometry bounds, hand transforms and source texture references.")
 
 libs = ROOT / "build" / "libs"
 jars = sorted(p for p in libs.glob("*.jar") if not p.name.endswith("-sources.jar") and not p.name.endswith("-dev.jar"))
