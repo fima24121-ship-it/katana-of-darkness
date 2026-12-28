@@ -338,5 +338,31 @@
         0.95
       ]
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "katana_of_darkness:anim": 0.25
+      },
+      "model": "katana_of_darkness:item/katana_run"
+    },
+    {
+      "predicate": {
+        "katana_of_darkness:anim": 0.5
+      },
+      "model": "katana_of_darkness:item/katana_aim"
+    },
+    {
+      "predicate": {
+        "katana_of_darkness:anim": 0.75
+      },
+      "model": "katana_of_darkness:item/katana_fire"
+    },
+    {
+      "predicate": {
+        "katana_of_darkness:anim": 1
+      },
+      "model": "katana_of_darkness:item/katana_recoil"
+    }
+  ]
 }
