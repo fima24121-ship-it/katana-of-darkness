@@ -32,9 +32,9 @@ public final class CoinImpactVisualEntityRenderer extends EntityRenderer<CoinImp
         float age = entity.getVisualAge() + tickDelta;
         float progress = Math.min(1.0F, age / entity.getLifetime());
         float fade = 1.0F - progress;
-        float maxRadius = entity.isFinisher() ? 3.6F : 1.15F;
+        float maxRadius = entity.isWave() ? 3.0F : (entity.isFinisher() ? 3.6F : 1.15F);
         float radius = maxRadius * (0.18F + progress * 0.82F);
-        float width = entity.isFinisher() ? 0.13F : 0.075F;
+        float width = entity.isWave() ? 0.095F : (entity.isFinisher() ? 0.13F : 0.075F);
         int alpha = (int) (fade * 225.0F);
         if (alpha <= 0) return;
 
@@ -43,6 +43,12 @@ public final class CoinImpactVisualEntityRenderer extends EntityRenderer<CoinImp
         matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(age * (entity.isFinisher() ? 9.0F : 5.0F)));
         drawRing(out, matrices.peek().getPositionMatrix(), matrices.peek().getNormalMatrix(), vfxLight,
                 radius, width, 225, 230, 255, alpha);
+        if (entity.isWave()) {
+            drawRing(out, matrices.peek().getPositionMatrix(), matrices.peek().getNormalMatrix(), vfxLight,
+                    radius * 0.68F, width * 0.72F, 115, 108, 142, (int) (alpha * 0.78F));
+            drawRing(out, matrices.peek().getPositionMatrix(), matrices.peek().getNormalMatrix(), vfxLight,
+                    radius * 0.36F, width * 0.55F, 245, 247, 255, (int) (alpha * 0.88F));
+        }
         if (entity.isFinisher()) {
             matrices.push();
             matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(72.0F));

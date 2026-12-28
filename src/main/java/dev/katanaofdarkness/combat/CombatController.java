@@ -116,6 +116,13 @@ public final class CombatController {
         Vec3d direction = player.getRotationVec(1.0F).normalize();
         DASHES.put(player.getUuid(), new DashState(direction, Math.max(0.0, KodConfig.values.dashDistance)));
         player.fallDistance = 0;
+        ServerWorld world = (ServerWorld) player.getWorld();
+        VfxManager.dashWave(world, player.getPos().add(0.0, 0.08, 0.0));
+        SlashVisualEntity dashSlash = new SlashVisualEntity(KatanaOfDarkness.SLASH_VISUAL, world);
+        Vec3d slashAt = player.getPos().add(direction.multiply(1.35));
+        dashSlash.refreshPositionAndAngles(slashAt.x, slashAt.y + 0.95, slashAt.z, player.getYaw(), player.getPitch());
+        dashSlash.setStage(3);
+        world.spawnEntity(dashSlash);
         SoundManager.dash(player);
     }
 

@@ -18,6 +18,14 @@ public final class VfxManager {
         world.spawnEntity(visual);
     }
 
+    public static void dashWave(ServerWorld world, Vec3d at) {
+        CoinImpactVisualEntity visual = new CoinImpactVisualEntity(KatanaOfDarkness.COIN_IMPACT_VISUAL, world);
+        visual.refreshPositionAndAngles(at.x, at.y, at.z, 0.0F, 0.0F);
+        visual.setWave(true);
+        visual.setLifetime(12);
+        world.spawnEntity(visual);
+    }
+
     public static void finalLightning(ServerWorld world, Vec3d center) {
         for (int strike = 0; strike < 5; strike++) {
             double angle = strike * Math.PI * 2.0 / 5.0;
