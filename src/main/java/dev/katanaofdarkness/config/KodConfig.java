@@ -46,5 +46,6 @@ public final class KodConfig {
         public int precisionCooldownTicks = 10;
         public int blackHoleChargeTicks = 70;
         public int blackHoleDurationTicks = 220;
+        public int blackHoleTerrainRadius = 15;
     }
 }
