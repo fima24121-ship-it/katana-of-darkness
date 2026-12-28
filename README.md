@@ -19,7 +19,7 @@ Dark anime-inspired katana combat for **Minecraft 1.18.2 / Fabric**.
 | G | Black Flame Life Siphon |
 | Hold X for 3.5 seconds | Black Hole Ultimate |
 | Hold C, then release | Charge cannon: 3 / 6 / 9 coins |
-| R | Precision coin; successful hits build toward a final railgun shot |
+| R | Toss a 3D precision coin; hit it with a C cannon shot to launch it. Up to 10 successful interactions build a powerful final coin finisher (no terrain destruction) |
 
 The cannon charge duration is measured by the server from a charge-start packet. The client cannot choose the 3/6/9-coin tier by sending an arbitrary tick count.
 
@@ -61,7 +61,7 @@ After first launch, edit `config/katana-of-darkness.json`. Configuration include
 - Cannon charge timing is verified by the server.
 - Projectiles are removed on collision or timeout.
 - Terrain destruction is opt-in and additionally checks the player's block-modification permission.
-- Particle effects are bounded and use vanilla particle assets; no external resource pack is required.
-- The CI distribution check opens the built JAR and verifies that the mod metadata, item models and PNG textures are actually packaged inside it.
+- Core combat visuals use custom 3D render entities: coins, slash arcs, siphon beams, shadow afterimages, black-hole geometry, shockwaves and lightning. No external resource pack is required.
+- The CI distribution check opens the built JAR and verifies metadata, item models, PNG textures, and all 14 custom entity/renderer classes are packaged in the runtime JAR.
 
 This project is under active development. The current build is a functional implementation milestone; visual polish and in-game multiplayer verification are still ongoing.
