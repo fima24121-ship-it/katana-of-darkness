@@ -73,7 +73,7 @@ public final class CoinSystem {
                     if (count >= KodConfig.values.precisionSuccessfulHits) PRECISION_HITS.remove(shot.owner);
                     else PRECISION_HITS.put(shot.owner, count);
                 }
-                impact(world, next, shot.railgun);
+                impact(world, next, shot);
                 iterator.remove();
                 continue;
             }
@@ -97,13 +97,15 @@ public final class CoinSystem {
         }
     }
 
-    private static void impact(ServerWorld world, Vec3d at, boolean railgun) {
+    private static void impact(ServerWorld world, Vec3d at, Shot shot) {
+        boolean railgun = shot.railgun;
         world.spawnParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, railgun ? 8 : 2, 0.3, 0.3, 0.3, 0.04);
         world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, at.x, at.y, at.z, railgun ? 80 : 12,
                 railgun ? 1.8 : 0.35, railgun ? 1.8 : 0.35, railgun ? 1.8 : 0.35, 0.035);
         if (railgun) {
             Box area = new Box(at, at).expand(KodConfig.values.railgunImpactRadius);
-            for (LivingEntity entity : world.getEntitiesByClass(LivingEntity.class, area, LivingEntity::isAlive)) {
+            for (LivingEntity entity : world.getEntitiesByClass(LivingEntity.class, area,
+                    e -> e.isAlive() && !e.getUuid().equals(shot.owner))) {
                 entity.damage(net.minecraft.entity.damage.DamageSource.MAGIC, (float) KodConfig.values.railgunSplashDamage);
             }
         }
