@@ -39,6 +39,17 @@ public final class VfxManager {
                         x, center.y + y, z, 1, 0, 0, 0, 0);
             }
         }
+        // Rotating 4-block energy shell: 32 evenly distributed points per tick.
+        for (int i = 0; i < 32; i++) {
+            double vertical = 1.0 - 2.0 * (i + 0.5) / 32.0;
+            double horizontal = Math.sqrt(1.0 - vertical * vertical);
+            double angle = i * 2.399963229728653 + rotation;
+            double x = center.x + Math.cos(angle) * horizontal * 4.0;
+            double y = center.y + vertical * 4.0;
+            double z = center.z + Math.sin(angle) * horizontal * 4.0;
+            world.spawnParticles(i % 4 == 0 ? ParticleTypes.END_ROD : ParticleTypes.SOUL_FIRE_FLAME,
+                    x, y, z, 1, 0, 0, 0, 0);
+        }
         if (age % 5 == 0) ring(world, center, 4.2, ParticleTypes.ELECTRIC_SPARK, 28);
     }
 
