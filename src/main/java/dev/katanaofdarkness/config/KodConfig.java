@@ -39,6 +39,7 @@ public final class KodConfig {
         public double blackHoleDamagePerSecond = 6.0;
         public boolean allowTerrainDestruction = false;
         public int maxActiveCoins = 9;
+        public int coinCooldownTicks = 20;
         public double coinDamage = 5.0;
         public double railgunImpactRadius = 10.0;
         public double railgunSplashDamage = 45.0;
