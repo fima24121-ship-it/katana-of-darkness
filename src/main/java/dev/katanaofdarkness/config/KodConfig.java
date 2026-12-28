@@ -46,7 +46,7 @@ public final class KodConfig {
         public int precisionSuccessfulHits = 10;
         public int precisionCooldownTicks = 10;
         public int blackHoleChargeTicks = 70;
-        public int blackHoleDurationTicks = 220;
+        public int blackHoleDurationTicks = 200;
         public int blackHoleTerrainRadius = 15;
     }
 }
