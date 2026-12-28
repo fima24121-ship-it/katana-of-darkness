@@ -87,7 +87,7 @@ public final class CoinSystem {
                     shot.position = next;
                     continue;
                 }
-                impact(world, next, shot.railgun);
+                impact(world, next, shot);
                 iterator.remove();
                 continue;
             }
