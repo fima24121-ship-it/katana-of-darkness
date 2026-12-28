@@ -179,7 +179,7 @@ public final class CoinSystem {
     }
 
     private static final class Shot {
-        final UUID owner; final ServerWorld world; final double damage; final boolean precision, railgun;
+        final UUID owner; final ServerWorld world; double damage; final boolean precision, railgun;
         Vec3d position, velocity; int age, blocksPenetrated;
         final CoinVisualEntity visual;
         float spin;
