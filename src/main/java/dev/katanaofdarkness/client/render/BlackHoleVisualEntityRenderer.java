@@ -31,7 +31,8 @@ public final class BlackHoleVisualEntityRenderer extends EntityRenderer<BlackHol
 
     @Override
     public void render(BlackHoleVisualEntity entity, float yaw, float tickDelta,
-                       MatrixStack matrices, VertexConsumerProvider consumers, int light) {
+                       MatrixStack matrices, VertexConsumerProvider consumers, int light) { 
+        int vfxLight = 0xF000F0;
         float age = entity.getVisualAge() + tickDelta;
         float life = entity.getLifetime();
         float grow = Math.min(1.0F, age / 18.0F);
@@ -48,23 +49,23 @@ public final class BlackHoleVisualEntityRenderer extends EntityRenderer<BlackHol
         Matrix3f normal = entry.getNormalMatrix();
 
         // Dense black central sphere with a restrained silver rim.
-        drawSphere(out, position, normal, light, 1.05F, 12, 24);
-        drawRing(out, position, normal, light, 1.45F, 0.20F, 238, 241, 250,
+        drawSphere(out, position, normal, vfxLight, 1.05F, 12, 24);
+        drawRing(out, position, normal, vfxLight, 1.45F, 0.20F, 238, 241, 250,
                 (int) (235 * fade), 0.12F, 0.0F);
-        drawRing(out, position, normal, light, 1.85F, 0.055F, 65, 60, 85,
+        drawRing(out, position, normal, vfxLight, 1.85F, 0.055F, 65, 60, 85,
                 (int) (190 * fade), -0.10F, 0.0F);
 
         // Orbital rings occupy different planes so the singularity has real depth.
         matrices.push();
         matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(64.0F));
-        drawRing(out, matrices.peek().getPositionMatrix(), matrices.peek().getNormalMatrix(), light,
+        drawRing(out, matrices.peek().getPositionMatrix(), matrices.peek().getNormalMatrix(), vfxLight,
                 2.35F, 0.075F, 210, 216, 230, (int) (190 * fade), 0.0F, age * 0.045F);
         matrices.pop();
 
         matrices.push();
         matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(58.0F));
         matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(-age * 1.2F));
-        drawRing(out, matrices.peek().getPositionMatrix(), matrices.peek().getNormalMatrix(), light,
+        drawRing(out, matrices.peek().getPositionMatrix(), matrices.peek().getNormalMatrix(), vfxLight,
                 2.75F, 0.045F, 95, 88, 125, (int) (170 * fade), 0.0F, age * 0.035F);
         matrices.pop();
 

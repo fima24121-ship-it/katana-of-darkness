@@ -31,7 +31,8 @@ public final class SlashVisualEntityRenderer extends EntityRenderer<SlashVisualE
 
     @Override
     public void render(SlashVisualEntity entity, float yaw, float tickDelta,
-                       MatrixStack matrices, VertexConsumerProvider consumers, int light) {
+                       MatrixStack matrices, VertexConsumerProvider consumers, int light) { 
+        int vfxLight = 0xF000F0;
         int stage = entity.getStage();
         float age = entity.getVisualAge() + tickDelta;
         float fade = Math.max(0.0F, 1.0F - age / 9.0F);
@@ -51,14 +52,14 @@ public final class SlashVisualEntityRenderer extends EntityRenderer<SlashVisualE
         Matrix4f position = entry.getPositionMatrix();
         Matrix3f normal = entry.getNormalMatrix();
 
-        drawRibbon(vertices, position, normal, light, outer + 0.20F, inner - 0.12F,
+        drawRibbon(vertices, position, normal, vfxLight, outer + 0.20F, inner - 0.12F,
                 stage, 42, 18, 68, (int) (alpha * 0.70F), 0.055F);
-        drawRibbon(vertices, position, normal, light, outer, outer - 0.14F,
+        drawRibbon(vertices, position, normal, vfxLight, outer, outer - 0.14F,
                 stage, 145, 150, 170, (int) (alpha * 0.90F), 0.075F);
-        drawRibbon(vertices, position, normal, light, outer - 0.015F, outer - 0.075F,
+        drawRibbon(vertices, position, normal, vfxLight, outer - 0.015F, outer - 0.075F,
                 stage, 245, 248, 255, alpha, 0.095F);
         if (stage == 3) {
-            drawRibbon(vertices, position, normal, light, inner - 0.10F, inner - 0.28F,
+            drawRibbon(vertices, position, normal, vfxLight, inner - 0.10F, inner - 0.28F,
                     stage, 25, 10, 40, (int) (alpha * 0.65F), -0.065F);
         }
         matrices.pop();

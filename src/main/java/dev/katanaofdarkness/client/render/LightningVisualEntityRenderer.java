@@ -28,7 +28,8 @@ public final class LightningVisualEntityRenderer extends EntityRenderer<Lightnin
 
     @Override
     public void render(LightningVisualEntity entity, float yaw, float tickDelta,
-                       MatrixStack matrices, VertexConsumerProvider consumers, int light) {
+                       MatrixStack matrices, VertexConsumerProvider consumers, int light) { 
+        int vfxLight = 0xF000F0;
         float age = entity.getVisualAge() + tickDelta;
         float fade = Math.max(0.0F, 1.0F - age / entity.getLifetime());
         float pulse = 0.8F + (float) Math.sin(age * 1.7F) * 0.2F;
@@ -40,9 +41,9 @@ public final class LightningVisualEntityRenderer extends EntityRenderer<Lightnin
         Matrix4f position = entry.getPositionMatrix();
         Matrix3f normal = entry.getNormalMatrix();
         float seed = entity.getId() * 0.731F;
-        drawBolt(out, position, normal, light, seed, 0.105F * pulse, 88, 70, 165, (int) (alpha * 0.68F));
-        drawBolt(out, position, normal, light, seed, 0.034F * pulse, 238, 242, 255, alpha);
-        drawBranch(out, position, normal, light, seed, 0.052F * pulse, alpha);
+        drawBolt(out, position, normal, vfxLight, seed, 0.105F * pulse, 88, 70, 165, (int) (alpha * 0.68F));
+        drawBolt(out, position, normal, vfxLight, seed, 0.034F * pulse, 238, 242, 255, alpha);
+        drawBranch(out, position, normal, vfxLight, seed, 0.052F * pulse, alpha);
         super.render(entity, yaw, tickDelta, matrices, consumers, light);
     }
 

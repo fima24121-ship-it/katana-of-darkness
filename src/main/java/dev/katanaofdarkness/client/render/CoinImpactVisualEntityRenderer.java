@@ -27,7 +27,8 @@ public final class CoinImpactVisualEntityRenderer extends EntityRenderer<CoinImp
 
     @Override
     public void render(CoinImpactVisualEntity entity, float yaw, float tickDelta,
-                       MatrixStack matrices, VertexConsumerProvider consumers, int light) {
+                       MatrixStack matrices, VertexConsumerProvider consumers, int light) { 
+        int vfxLight = 0xF000F0;
         float age = entity.getVisualAge() + tickDelta;
         float progress = Math.min(1.0F, age / entity.getLifetime());
         float fade = 1.0F - progress;
@@ -40,17 +41,17 @@ public final class CoinImpactVisualEntityRenderer extends EntityRenderer<CoinImp
         VertexConsumer out = consumers.getBuffer(RenderLayer.getEntityTranslucent(TEXTURE));
         matrices.push();
         matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(age * (entity.isFinisher() ? 9.0F : 5.0F)));
-        drawRing(out, matrices.peek().getPositionMatrix(), matrices.peek().getNormalMatrix(), light,
+        drawRing(out, matrices.peek().getPositionMatrix(), matrices.peek().getNormalMatrix(), vfxLight,
                 radius, width, 225, 230, 255, alpha);
         if (entity.isFinisher()) {
             matrices.push();
             matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(72.0F));
-            drawRing(out, matrices.peek().getPositionMatrix(), matrices.peek().getNormalMatrix(), light,
+            drawRing(out, matrices.peek().getPositionMatrix(), matrices.peek().getNormalMatrix(), vfxLight,
                     radius * 0.78F, width * 0.72F, 118, 94, 190, (int) (alpha * 0.85F));
             matrices.pop();
             matrices.push();
             matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(55.0F));
-            drawRing(out, matrices.peek().getPositionMatrix(), matrices.peek().getNormalMatrix(), light,
+            drawRing(out, matrices.peek().getPositionMatrix(), matrices.peek().getNormalMatrix(), vfxLight,
                     radius * 0.62F, width * 0.55F, 190, 195, 230, (int) (alpha * 0.75F));
             matrices.pop();
         }

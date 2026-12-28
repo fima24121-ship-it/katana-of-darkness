@@ -31,7 +31,8 @@ public final class ShadowCloneEntityRenderer extends EntityRenderer<ShadowCloneE
 
     @Override
     public void render(ShadowCloneEntity entity, float yaw, float tickDelta,
-                       MatrixStack matrices, VertexConsumerProvider consumers, int light) {
+                       MatrixStack matrices, VertexConsumerProvider consumers, int light) { 
+        int vfxLight = 0xF000F0;
         float age = entity.getVisualAge() + tickDelta;
         float fade = Math.max(0.0F, 1.0F - age / entity.getLifetime());
         int alpha = (int) (fade * 185.0F);
@@ -45,23 +46,23 @@ public final class ShadowCloneEntityRenderer extends EntityRenderer<ShadowCloneE
         VertexConsumer out = consumers.getBuffer(RenderLayer.getEntityTranslucent(TEXTURE));
 
         // Torso and head.
-        box(out, matrices, light, -0.23F, 0.78F, -0.12F, 0.23F, 1.42F, 0.12F,
+        box(out, matrices, vfxLight, -0.23F, 0.78F, -0.12F, 0.23F, 1.42F, 0.12F,
                 24, 13, 43, alpha);
-        box(out, matrices, light, -0.17F, 1.43F, -0.14F, 0.17F, 1.77F, 0.14F,
+        box(out, matrices, vfxLight, -0.17F, 1.43F, -0.14F, 0.17F, 1.77F, 0.14F,
                 33, 19, 57, alpha);
 
         // Arms pivot at the shoulders; the lead arm snaps forward during the clone strike.
         matrices.push();
         matrices.translate(-0.29F, 1.34F, 0.0F);
         matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion((run + attack) * 57.2958F));
-        box(out, matrices, light, -0.09F, -0.66F, -0.10F, 0.09F, 0.02F, 0.10F,
+        box(out, matrices, vfxLight, -0.09F, -0.66F, -0.10F, 0.09F, 0.02F, 0.10F,
                 34, 17, 61, alpha);
         matrices.pop();
 
         matrices.push();
         matrices.translate(0.29F, 1.34F, 0.0F);
         matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion((-run - attack * 0.25F) * 57.2958F));
-        box(out, matrices, light, -0.09F, -0.66F, -0.10F, 0.09F, 0.02F, 0.10F,
+        box(out, matrices, vfxLight, -0.09F, -0.66F, -0.10F, 0.09F, 0.02F, 0.10F,
                 30, 15, 54, alpha);
         matrices.pop();
 
@@ -69,21 +70,21 @@ public final class ShadowCloneEntityRenderer extends EntityRenderer<ShadowCloneE
         matrices.push();
         matrices.translate(-0.12F, 0.78F, 0.0F);
         matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(run * 42.0F));
-        box(out, matrices, light, -0.10F, -0.76F, -0.11F, 0.10F, 0.02F, 0.11F,
+        box(out, matrices, vfxLight, -0.10F, -0.76F, -0.11F, 0.10F, 0.02F, 0.11F,
                 19, 11, 34, alpha);
         matrices.pop();
 
         matrices.push();
         matrices.translate(0.12F, 0.78F, 0.0F);
         matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(-run * 42.0F));
-        box(out, matrices, light, -0.10F, -0.76F, -0.11F, 0.10F, 0.02F, 0.11F,
+        box(out, matrices, vfxLight, -0.10F, -0.76F, -0.11F, 0.10F, 0.02F, 0.11F,
                 19, 11, 34, alpha);
         matrices.pop();
 
         // Small pale eyes make the silhouette readable at speed.
-        box(out, matrices, light, -0.105F, 1.54F, -0.151F, -0.045F, 1.59F, -0.135F,
+        box(out, matrices, vfxLight, -0.105F, 1.54F, -0.151F, -0.045F, 1.59F, -0.135F,
                 175, 185, 225, alpha);
-        box(out, matrices, light, 0.045F, 1.54F, -0.151F, 0.105F, 1.59F, -0.135F,
+        box(out, matrices, vfxLight, 0.045F, 1.54F, -0.151F, 0.105F, 1.59F, -0.135F,
                 175, 185, 225, alpha);
 
         matrices.pop();

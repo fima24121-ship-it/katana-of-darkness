@@ -31,7 +31,8 @@ public final class SiphonLinkEntityRenderer extends EntityRenderer<SiphonLinkEnt
 
     @Override
     public void render(SiphonLinkEntity entity, float yaw, float tickDelta,
-                       MatrixStack matrices, VertexConsumerProvider consumers, int light) {
+                       MatrixStack matrices, VertexConsumerProvider consumers, int light) { 
+        int vfxLight = 0xF000F0;
         float age = entity.getVisualAge() + tickDelta;
         float fade = Math.max(0.0F, 1.0F - age / entity.getLifetime());
         int alpha = (int) (fade * 220.0F);
@@ -51,9 +52,9 @@ public final class SiphonLinkEntityRenderer extends EntityRenderer<SiphonLinkEnt
         Matrix4f position = entry.getPositionMatrix();
         Matrix3f normal = entry.getNormalMatrix();
         float pulse = 0.85F + (float) Math.sin(age * 0.8F) * 0.15F;
-        drawTube(out, position, normal, light, start, end, side, up,
+        drawTube(out, position, normal, vfxLight, start, end, side, up,
                 0.105F * pulse, 55, 22, 100, (int) (alpha * 0.72F), age * 0.08F);
-        drawTube(out, position, normal, light, start, end, side, up,
+        drawTube(out, position, normal, vfxLight, start, end, side, up,
                 0.032F * pulse, 218, 228, 255, alpha, age * 0.12F);
         super.render(entity, yaw, tickDelta, matrices, consumers, light);
     }
