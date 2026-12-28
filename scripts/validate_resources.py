@@ -15,7 +15,8 @@ for model_path in models:
     except Exception as exc:
         errors.append(f"{model_path}: invalid JSON ({exc})")
         continue
-    if model_path.name == "katana_of_darkness.json":
+    if model_path.name in {"katana_of_darkness.json", "katana_run.json", "katana_aim.json",
+                            "katana_fire.json", "katana_recoil.json"}:
         blade = next((element for element in model.get("elements", [])
                       if element.get("name") == "dark blade core"), None)
         if blade is None or blade["to"][1] - blade["from"][1] < 20:
