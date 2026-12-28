@@ -39,8 +39,7 @@ public final class BlackHoleSystem {
                 return false;
             }
             if (elapsed <= KodConfig.values.blackHoleDurationTicks) {
-                world.spawnParticles(ParticleTypes.SOUL, c.x, c.y, c.z, 14, 0.8, 0.8, 0.8, 0.08);
-                world.spawnParticles(ParticleTypes.SMOKE, c.x, c.y, c.z, 8, 0.6, 0.6, 0.6, 0.03);
+                VfxManager.singularity(world, c, elapsed);
                 Box box = new Box(c, c).expand(KodConfig.values.blackHoleRadius);
                 for (LivingEntity target : world.getEntitiesByClass(LivingEntity.class, box,
                         e -> e != owner && e.isAlive())) {
@@ -66,9 +65,7 @@ public final class BlackHoleSystem {
                     target.damage(net.minecraft.entity.damage.DamageSource.MAGIC, 18.0F);
                 }
                 consumeEligibleTerrain(world, owner, c);
-                for (int i=0;i<5;i++) {
-                    world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, c.x + i*1.3, c.y, c.z - i*0.8, 22, .3, 2, .3, .1);
-                }
+                VfxManager.finalLightning(world, c);
             }
             return elapsed > KodConfig.values.blackHoleDurationTicks + 10;
         });
