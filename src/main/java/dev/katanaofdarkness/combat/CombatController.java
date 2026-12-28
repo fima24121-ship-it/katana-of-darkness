@@ -62,7 +62,7 @@ public final class CombatController {
             if (look.dotProduct(delta) > 0.15) {
                 float multiplier = stage == 3 ? 1.8F : (stage == 2 ? 1.2F : 1.0F);
                 target.damage(DamageSource.player(player), (float) KodConfig.values.meleeDamage * multiplier);
-                target.takeKnockback(stage == 3 ? 0.75 : 0.35, -look.x, -look.z);
+                target.takeKnockback(stage == 3 ? KodConfig.values.meleeFinalKnockback : KodConfig.values.meleeFirstKnockback, -look.x, -look.z);
             }
         }
         player.addVelocity(look.x * 0.16, Math.max(-0.02, look.y * 0.10), look.z * 0.16);
@@ -78,7 +78,7 @@ public final class CombatController {
         if (cooling(player, "dash", KodConfig.values.dashCooldownTicks)) return;
         Vec3d direction = player.getRotationVec(1.0F).normalize();
         double dashSpeed = Math.max(0.25, KodConfig.values.dashSpeed);
-        DASHES.put(player.getUuid(), new DashState(direction, 15.0));
+        DASHES.put(player.getUuid(), new DashState(direction, Math.max(0.0, KodConfig.values.dashDistance)));
         player.fallDistance = 0;
         SoundManager.dash(player);
     }
