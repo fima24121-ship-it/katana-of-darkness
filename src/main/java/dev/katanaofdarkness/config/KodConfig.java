@@ -31,7 +31,8 @@ public final class KodConfig {
         public double shadowRunSpeed = 1.65;
         public int siphonCooldownTicks = 1200;
         public double siphonRadius = 30.0;
-        public double siphonDamagePerSecond = 2.0;
+        public double siphonDamagePerSecond = 1.0;
+        public int siphonDurationTicks = 200;
         public double siphonMaxHealthFractionPerSecond = 0.03;
         public int blackHoleCooldownTicks = 2400;
         public double blackHoleRadius = 50.0;
