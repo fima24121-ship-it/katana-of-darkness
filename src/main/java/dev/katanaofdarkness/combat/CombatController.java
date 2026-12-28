@@ -9,6 +9,7 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.entity.MovementType;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -17,6 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class CombatController {
     private static final Map<String, Long> COOLDOWNS = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> SIPHON_END = new ConcurrentHashMap<>();
+    private static final Map<UUID, DashState> DASHES = new ConcurrentHashMap<>();
     private static long tick;
     private CombatController() {}
 
@@ -73,9 +75,8 @@ public final class CombatController {
 
     private static void dash(PlayerEntity player) {
         if (cooling(player, "dash", KodConfig.values.dashCooldownTicks)) return;
-        Vec3d direction = player.getRotationVec(1.0F).normalize().multiply(KodConfig.values.dashSpeed);
-        player.setVelocity(direction);
-        player.velocityModified = true;
+        Vec3d direction = player.getRotationVec(1.0F).normalize();
+        DASHES.put(player.getUuid(), new DashState(direction, 10));
         player.fallDistance = 0;
         SoundManager.dash(player);
     }
@@ -105,8 +106,21 @@ public final class CombatController {
         return false;
     }
 
+    private static final class DashState {
+        final Vec3d direction; int remaining;
+        DashState(Vec3d direction, int remaining) { this.direction = direction; this.remaining = remaining; }
+    }
+
     private static void tickWorld(ServerWorld world) {
         for (PlayerEntity player : world.getPlayers()) {
+            DashState dash = DASHES.get(player.getUuid());
+            if (dash != null) {
+                Vec3d step = dash.direction.multiply(1.5);
+                player.move(MovementType.SELF, step);
+                world.spawnParticles(ParticleTypes.SWEEP_ATTACK, player.getX(), player.getY() + 0.8, player.getZ(), 3, 0.35, 0.25, 0.35, 0);
+                if (--dash.remaining <= 0 || player.horizontalCollision || player.verticalCollision) DASHES.remove(player.getUuid());
+            }
+
             Long siphon = SIPHON_END.get(player.getUuid());
             if (siphon != null) {
                 if (siphon <= tick) SIPHON_END.remove(player.getUuid());
