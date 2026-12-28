@@ -30,7 +30,6 @@ import java.util.UUID;
 public final class CoinSystem {
     private static final List<Shot> SHOTS = new ArrayList<>();
     private static final java.util.Map<UUID, Integer> PRECISION_HITS = new java.util.HashMap<>();
-    private static final java.util.Map<UUID, Long> PRECISION_COOLDOWN = new java.util.HashMap<>();
     private static final java.util.Map<UUID, Long> FIRE_COOLDOWN = new java.util.HashMap<>();
     private static final java.util.Map<UUID, Long> CHARGE_START = new java.util.HashMap<>();
     private CoinSystem() {}
@@ -66,8 +65,10 @@ public final class CoinSystem {
         SoundManager.cannon(player, coins);
         Vec3d direction = player.getRotationVec(1.0F).normalize();
         Vec3d origin = player.getCameraPosVec(1.0F).add(direction.multiply(0.8));
+        Vec3d right = direction.crossProduct(new Vec3d(0, 1, 0)).normalize();
+        if (right.lengthSquared() < 0.001) right = new Vec3d(1, 0, 0);
         for (int i = 0; i < coins; i++) {
-            Vec3d spread = new Vec3d((i - (coins - 1) / 2.0) * KodConfig.values.coinSpread, 0, 0);
+            Vec3d spread = right.multiply((i - (coins - 1) / 2.0) * KodConfig.values.coinSpread);
             Vec3d velocity = direction.add(spread).normalize().multiply(KodConfig.values.coinSpeed + verifiedChargeTicks * KodConfig.values.coinChargeSpeedBonus);
             Shot shot = new Shot(player.getUuid(), world, origin, velocity, KodConfig.values.coinDamage * multiplier,
                     precision, coins == 9 || precisionFinal);
@@ -85,7 +86,7 @@ public final class CoinSystem {
             Shot shot = iterator.next();
             if (shot.world != world) continue;
             shot.age++;
-            // Coins are physical projectiles: gravity, drag and swept block collision.
+            // Coins are physical projectiles: gravity, drag, swept entity/block collision and target penetration.
             shot.velocity = shot.velocity.add(0, -0.012, 0).multiply(0.992);
             Vec3d next = shot.position.add(shot.velocity);
             double radius = shot.precision ? 0.48 : 0.32;
@@ -112,7 +113,7 @@ public final class CoinSystem {
                         5, 0.10, 0.12, 0.10, 0.012);
                 shot.damage *= 0.88;
                 shot.position = next.add(shot.velocity.normalize().multiply(radius + 0.12));
-            }
+            } else {
             HitResult blockHit = world.raycast(new RaycastContext(shot.position, next,
                     RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, owner));
             if (blockHit.getType() == HitResult.Type.BLOCK) {
@@ -148,6 +149,7 @@ public final class CoinSystem {
                 }
             } else {
                 shot.position = next;
+            }
             }
             shot.spin += (float) (22.0 + shot.velocity.length() * 9.0);
             shot.visual.setPosition(shot.position.x, shot.position.y, shot.position.z);

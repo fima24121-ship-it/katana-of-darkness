@@ -11,6 +11,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import dev.katanaofdarkness.KatanaOfDarkness;
 import dev.katanaofdarkness.entity.SlashVisualEntity;
+import dev.katanaofdarkness.entity.ShadowCloneEntity;
 import net.minecraft.entity.MovementType;
 import java.util.Map;
 import java.util.UUID;
@@ -79,7 +80,6 @@ public final class CombatController {
     private static void dash(PlayerEntity player) {
         if (cooling(player, "dash", KodConfig.values.dashCooldownTicks)) return;
         Vec3d direction = player.getRotationVec(1.0F).normalize();
-        double dashSpeed = Math.max(0.25, KodConfig.values.dashSpeed);
         DASHES.put(player.getUuid(), new DashState(direction, Math.max(0.0, KodConfig.values.dashDistance)));
         player.fallDistance = 0;
         SoundManager.dash(player);
@@ -125,8 +125,17 @@ public final class CombatController {
             DashState dash = DASHES.get(player.getUuid());
             if (dash != null) {
                 double stepDistance = Math.min(dash.distanceRemaining, Math.max(0.25, KodConfig.values.dashSpeed));
+                Vec3d beforeDash = player.getPos();
                 Vec3d step = dash.direction.multiply(stepDistance);
                 player.move(MovementType.SELF, step);
+                if (tick % 2 == 0) {
+                    ShadowCloneEntity afterimage = new ShadowCloneEntity(KatanaOfDarkness.SHADOW_CLONE, world);
+                    afterimage.refreshPositionAndAngles(beforeDash.x, beforeDash.y, beforeDash.z,
+                            player.getYaw(), player.getPitch());
+                    afterimage.setLifetime(7);
+                    afterimage.setVelocity(Vec3d.ZERO);
+                    world.spawnEntity(afterimage);
+                }
                 dash.distanceRemaining -= stepDistance;
                 VfxManager.dashWake(world, player.getPos().add(0, 0.8, 0));
                 if (dash.distanceRemaining <= 0.0001 || player.horizontalCollision || player.verticalCollision) DASHES.remove(player.getUuid());
