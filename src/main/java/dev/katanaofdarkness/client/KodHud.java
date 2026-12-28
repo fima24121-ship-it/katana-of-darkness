@@ -8,9 +8,14 @@ import net.minecraft.client.util.math.MatrixStack;
 
 /** Compact weapon HUD; rendered only while the katana is held. */
 public final class KodHud {
+    private static int[] cooldowns = new int[10];
     private static boolean registered;
 
     private KodHud() {}
+
+    public static void updateCooldowns(int[] values) {
+        if (values != null && values.length == 10) cooldowns = values.clone();
+    }
 
     public static void register() {
         if (registered) return;
@@ -25,33 +30,40 @@ public final class KodHud {
                 || client.player.getOffHandStack().isOf(KatanaOfDarkness.KATANA);
         if (!holding) return;
 
-        int x = 8;
-        int y = 8;
-        int width = 174;
-        int height = 82;
-        DrawableHelper.fill(matrices, x, y, x + width, y + height, 0xB8101118);
-        DrawableHelper.fill(matrices, x, y, x + width, y + 1, 0xFFE5E8EF);
-        client.textRenderer.draw(matrices, "KATANA OF DARKNESS", x + 7, y + 6, 0xFFF4F4F7);
-        client.textRenderer.draw(matrices,
-                "DASH " + KatanaClient.getDashKeyName() + "   SHADOW " + KatanaClient.getShadowKeyName(),
-                x + 7, y + 21, 0xFFB8BBC5);
-        client.textRenderer.draw(matrices,
-                "SIPHON " + KatanaClient.getSiphonKeyName() + "   VOID " + KatanaClient.getHoleKeyName(),
-                x + 7, y + 34, 0xFFB8BBC5);
-        client.textRenderer.draw(matrices,
-                "COIN " + KatanaClient.getCoinKeyName() + "   PRECISION " + KatanaClient.getPrecisionKeyName(),
-                x + 7, y + 47, 0xFFB8BBC5);
+        int x = 8, y = 8, width = 224, height = 151;
+        DrawableHelper.fill(matrices, x, y, x + width, y + height, 0xD00A0B12);
+        DrawableHelper.fill(matrices, x, y, x + width, y + 2, 0xFFE7E9F1);
+        DrawableHelper.fill(matrices, x, y, x + 1, y + height, 0xFF5C4B85);
+        client.textRenderer.draw(matrices, "KATANA OF DARKNESS", x + 9, y + 7, 0xFFF5F5FA);
+        client.textRenderer.draw(matrices, "COMBAT SYSTEMS", x + width - 78, y + 8, 0xFFAAA5BC);
 
-        int barX = x + 7;
-        int barY = y + 65;
-        int barWidth = width - 14;
-        DrawableHelper.fill(matrices, barX, barY, barX + barWidth, barY + 7, 0xFF292B33);
+        String[] names = {"DASH", "SHADOW RUN", "BLACK FLAME", "SINGULARITY", "COIN CANNON"};
+        String[] keys = {KatanaClient.getDashKeyName(), KatanaClient.getShadowKeyName(),
+                KatanaClient.getSiphonKeyName(), KatanaClient.getHoleKeyName(),
+                KatanaClient.getCoinKeyName() + " / " + KatanaClient.getPrecisionKeyName()};
+        int barX = x + 9, barWidth = width - 18;
+        for (int i = 0; i < names.length; i++) {
+            int rowY = y + 25 + i * 18;
+            int remaining = Math.max(0, cooldowns[i * 2]);
+            int total = Math.max(1, cooldowns[i * 2 + 1]);
+            int fill = remaining == 0 ? barWidth : Math.max(0, barWidth * (total - remaining) / total);
+            client.textRenderer.draw(matrices, names[i], barX, rowY, 0xFFE0E1E9);
+            client.textRenderer.draw(matrices, keys[i], x + 104, rowY, 0xFF9994AD);
+            String state = remaining == 0 ? "READY" : String.format(java.util.Locale.ROOT, "%.1fs", remaining / 20.0);
+            client.textRenderer.draw(matrices, state, x + width - 42, rowY, remaining == 0 ? 0xFFDCD7F4 : 0xFFB8A7E6);
+            DrawableHelper.fill(matrices, barX, rowY + 10, barX + barWidth, rowY + 13, 0xFF292632);
+            if (fill > 0) DrawableHelper.fill(matrices, barX, rowY + 10, barX + fill, rowY + 13,
+                    remaining == 0 ? 0xFFBEB2E8 : 0xFF6D5A9B);
+        }
+
         int charge = KatanaClient.getCoinChargeTicks();
-        int fill = Math.max(0, Math.min(barWidth, charge * barWidth / KatanaClient.getMaxCoinChargeTicks()));
-        if (fill > 0) DrawableHelper.fill(matrices, barX, barY, barX + fill, barY + 7, 0xFFE5E8EF);
+        int maxCharge = KatanaClient.getMaxCoinChargeTicks();
+        int chargeY = y + 124;
+        DrawableHelper.fill(matrices, barX, chargeY, barX + barWidth, chargeY + 8, 0xFF292632);
+        int chargeFill = Math.max(0, Math.min(barWidth, charge * barWidth / maxCharge));
+        if (chargeFill > 0) DrawableHelper.fill(matrices, barX, chargeY, barX + chargeFill, chargeY + 8, 0xFFE2DDF2);
         String status = KatanaClient.isCoinCharging()
-                ? "CHARGING " + (charge * 100 / KatanaClient.getMaxCoinChargeTicks()) + "%"
-                : "COIN CANNON READY";
-        client.textRenderer.draw(matrices, status, barX, y + 56, 0xFFFFFFFF);
-    }
-}
+                ? "COIN CHARGE  " + (charge * 100 / maxCharge) + "%"
+                : "HOLD " + KatanaClient.getCoinKeyName() + " TO CHARGE";
+        client.textRenderer.draw(matrices, status, barX, y + 136, 0xFFF0EDF8);
+    }}

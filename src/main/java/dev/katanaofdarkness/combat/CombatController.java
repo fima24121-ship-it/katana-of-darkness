@@ -2,6 +2,9 @@ package dev.katanaofdarkness.combat;
 
 import dev.katanaofdarkness.config.KodConfig;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import dev.katanaofdarkness.network.KodNetwork;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
@@ -33,6 +36,19 @@ public final class CombatController {
                 CoinSystem.tick(world);
                 ShadowRunSystem.tick(world, tick);
                 BlackHoleSystem.tick(world, tick);
+            }
+            if ((tick % 5) == 0) {
+                for (PlayerEntity player : server.getPlayerManager().getPlayerList()) {
+                    if (!hasKatana(player)) continue;
+                    net.minecraft.network.PacketByteBuf state = PacketByteBufs.create();
+                    writeCooldown(state, player, "dash", KodConfig.values.dashCooldownTicks);
+                    writeCooldown(state, player, "shadow", KodConfig.values.shadowRunCooldownTicks);
+                    writeCooldown(state, player, "siphon", KodConfig.values.siphonCooldownTicks);
+                    writeCooldown(state, player, "hole", KodConfig.values.blackHoleCooldownTicks);
+                    state.writeVarInt(CoinSystem.getCooldownRemaining(player));
+                    state.writeVarInt(Math.max(KodConfig.values.coinCooldownTicks, KodConfig.values.precisionCooldownTicks));
+                    ServerPlayNetworking.send((net.minecraft.server.network.ServerPlayerEntity) player, KodNetwork.HUD_STATE, state);
+                }
             }
             if ((tick % 200) == 0) {
                 COOLDOWNS.keySet().removeIf(key -> server.getPlayerManager().getPlayerList().stream()
@@ -105,6 +121,14 @@ public final class CombatController {
     private static boolean hasKatana(PlayerEntity player) {
         return player.getMainHandStack().isOf(dev.katanaofdarkness.KatanaOfDarkness.KATANA)
                 || player.getOffHandStack().isOf(dev.katanaofdarkness.KatanaOfDarkness.KATANA);
+    }
+
+    private static void writeCooldown(net.minecraft.network.PacketByteBuf buffer, PlayerEntity player,
+                                       String ability, int duration) {
+        String key = ability + ":" + player.getUuidAsString();
+        long remaining = COOLDOWNS.getOrDefault(key, 0L) - tick;
+        buffer.writeVarInt((int) Math.max(0L, remaining));
+        buffer.writeVarInt(Math.max(1, duration));
     }
 
     private static boolean cooling(PlayerEntity player, String ability, int duration) {

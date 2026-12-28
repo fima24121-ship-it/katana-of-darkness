@@ -9,6 +9,7 @@ public final class KodNetwork {
     public static final Identifier ABILITY = new Identifier(KatanaOfDarkness.MOD_ID, "ability");
     public static final Identifier COIN_FIRE = new Identifier(KatanaOfDarkness.MOD_ID, "coin_fire");
     public static final Identifier COIN_CHARGE = new Identifier(KatanaOfDarkness.MOD_ID, "coin_charge");
+    public static final Identifier HUD_STATE = new Identifier(KatanaOfDarkness.MOD_ID, "hud_state");
     private KodNetwork() {}
     public static void registerServerReceivers() {
         ServerPlayNetworking.registerGlobalReceiver(COIN_CHARGE, (server, player, handler, buf, responseSender) ->

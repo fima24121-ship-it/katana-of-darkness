@@ -80,6 +80,12 @@ public final class CoinSystem {
         player.velocityModified = true;
     }
 
+    public static int getCooldownRemaining(PlayerEntity player) {
+        if (!(player.getWorld() instanceof ServerWorld world)) return 0;
+        long remaining = FIRE_COOLDOWN.getOrDefault(player.getUuid(), 0L) - world.getTime();
+        return (int) Math.max(0L, remaining);
+    }
+
     public static void tick(ServerWorld world) {
         Iterator<Shot> iterator = SHOTS.iterator();
         while (iterator.hasNext()) {
