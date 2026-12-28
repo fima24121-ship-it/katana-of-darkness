@@ -66,13 +66,13 @@ public final class KatanaOfDarkness implements ModInitializer {
     public static final EntityType<LightningVisualEntity> LIGHTNING_VISUAL = Registry.register(Registry.ENTITY_TYPE,
             new Identifier(MOD_ID, "lightning_visual"),
             EntityType.Builder.create(LightningVisualEntity::new, SpawnGroup.MISC)
-                    .setDimensions(0.2F, 12.0F).maxTrackingRange(80).trackingTickInterval(1)
+                    .setDimensions(1.5F, 12.0F).maxTrackingRange(80).trackingTickInterval(1)
                     .disableSaving().build("lightning_visual"));
 
     public static final EntityType<CoinImpactVisualEntity> COIN_IMPACT_VISUAL = Registry.register(Registry.ENTITY_TYPE,
             new Identifier(MOD_ID, "coin_impact_visual"),
             EntityType.Builder.create(CoinImpactVisualEntity::new, SpawnGroup.MISC)
-                    .setDimensions(0.1F, 0.1F).maxTrackingRange(64).trackingTickInterval(1)
+                    .setDimensions(7.5F, 7.5F).maxTrackingRange(64).trackingTickInterval(1)
                     .disableSaving().build("coin_impact_visual"));
 
     @Override public void onInitialize() {

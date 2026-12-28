@@ -58,7 +58,7 @@ public final class LightningVisualEntityRenderer extends EntityRenderer<Lightnin
 
     private static Vec3d point(int i, float seed) {
         double t = i / 12.0;
-        double y = 6.0 - t * 12.0;
+        double y = 12.0 - t * 12.0;
         double x = (i == 0 || i == 12) ? 0.0 : Math.sin(i * 2.41 + seed) * 0.52;
         double z = (i == 0 || i == 12) ? 0.0 : Math.cos(i * 1.73 + seed * 1.3) * 0.46;
         return new Vec3d(x, y, z);

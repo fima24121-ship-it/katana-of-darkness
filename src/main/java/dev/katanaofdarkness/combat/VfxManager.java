@@ -25,7 +25,7 @@ public final class VfxManager {
             double x = center.x + Math.cos(angle) * radius;
             double z = center.z + Math.sin(angle) * radius;
             LightningVisualEntity bolt = new LightningVisualEntity(KatanaOfDarkness.LIGHTNING_VISUAL, world);
-            bolt.refreshPositionAndAngles(x, center.y, z, 0.0F, 0.0F);
+            bolt.refreshPositionAndAngles(x, center.y - 6.0, z, 0.0F, 0.0F);
             bolt.setLifetime(14);
             world.spawnEntity(bolt);
         }
