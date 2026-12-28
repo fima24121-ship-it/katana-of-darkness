@@ -47,21 +47,24 @@ public final class CombatController {
     public static void melee(PlayerEntity player) {
         if (cooling(player, "melee", KodConfig.values.meleeCooldownTicks)) return;
         ServerWorld world = (ServerWorld) player.getWorld();
+        int stage = ComboSystem.next(player, tick);
         Vec3d look = player.getRotationVec(1.0F).normalize();
-        Vec3d center = player.getPos().add(look.multiply(2.0));
+        Vec3d center = player.getPos().add(look.multiply(stage == 3 ? 2.5 : 2.0));
         Box area = new Box(center, center).expand(KodConfig.values.meleeRange, 1.7, KodConfig.values.meleeRange);
         for (LivingEntity target : world.getEntitiesByClass(LivingEntity.class, area,
                 entity -> entity != player && entity.isAlive())) {
             Vec3d delta = target.getPos().subtract(player.getPos()).normalize();
             if (look.dotProduct(delta) > 0.15) {
-                target.damage(DamageSource.player(player), (float) KodConfig.values.meleeDamage);
-                target.takeKnockback(0.35, -look.x, -look.z);
+                float multiplier = stage == 3 ? 1.8F : (stage == 2 ? 1.2F : 1.0F);
+                target.damage(DamageSource.player(player), (float) KodConfig.values.meleeDamage * multiplier);
+                target.takeKnockback(stage == 3 ? 0.75 : 0.35, -look.x, -look.z);
             }
         }
         player.addVelocity(look.x * 0.16, Math.max(-0.02, look.y * 0.10), look.z * 0.16);
         player.velocityModified = true;
-        world.spawnParticles(ParticleTypes.SWEEP_ATTACK, center.x, center.y, center.z, 1, 0, 0, 0, 0);
-        world.spawnParticles(ParticleTypes.SMOKE, center.x, center.y, center.z, 8, 0.35, 0.25, 0.35, 0.02);
+        world.spawnParticles(ParticleTypes.SWEEP_ATTACK, center.x, center.y, center.z, stage, 0.15, 0.12, 0.15, 0);
+        world.spawnParticles(ParticleTypes.CRIT, center.x, center.y, center.z, stage * 5, 0.35, 0.25, 0.35, 0.04);
+        world.spawnParticles(ParticleTypes.SMOKE, center.x, center.y, center.z, stage * 4, 0.35, 0.25, 0.35, 0.02);
     }
 
     private static void dash(PlayerEntity player) {
