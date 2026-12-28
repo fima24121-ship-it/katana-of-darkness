@@ -68,6 +68,7 @@ public final class CombatController {
         player.addVelocity(look.x * 0.16, Math.max(-0.02, look.y * 0.10), look.z * 0.16);
         player.velocityModified = true;
         SoundManager.slash(player, stage);
+        VfxManager.slash(world, player.getPos(), look, stage);
         world.spawnParticles(ParticleTypes.SWEEP_ATTACK, center.x, center.y, center.z, stage, 0.15, 0.12, 0.15, 0);
         world.spawnParticles(ParticleTypes.CRIT, center.x, center.y, center.z, stage * 5, 0.35, 0.25, 0.35, 0.04);
         world.spawnParticles(ParticleTypes.SMOKE, center.x, center.y, center.z, stage * 4, 0.35, 0.25, 0.35, 0.02);
@@ -117,6 +118,7 @@ public final class CombatController {
             if (dash != null) {
                 Vec3d step = dash.direction.multiply(1.5);
                 player.move(MovementType.SELF, step);
+                VfxManager.dashWake(world, player.getPos().add(0, 0.8, 0));
                 world.spawnParticles(ParticleTypes.SWEEP_ATTACK, player.getX(), player.getY() + 0.8, player.getZ(), 3, 0.35, 0.25, 0.35, 0);
                 if (--dash.remaining <= 0 || player.horizontalCollision || player.verticalCollision) DASHES.remove(player.getUuid());
             }
