@@ -64,7 +64,7 @@ public final class KodConfig {
         public double precisionFinalMultiplier = 50.0;
         public int railgunTerrainPenetrationBlocks = 5;
         public double blackHoleFreezeRadius = 40.0;
-        public int blackHoleFreezeTicks = 20;
+        public int blackHoleFreezeTicks = 70;
         public double blackHoleShockwaveRadius = 24.0;
         public double blackHoleShockwaveDamage = 18.0;
     }

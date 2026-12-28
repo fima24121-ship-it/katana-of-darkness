@@ -36,6 +36,14 @@ public final class BlackHoleSystem {
         ACTIVE.put(player.getUuid(), new Singularity(world, center, tick, visual));
     }
 
+    public static void cleanup(UUID ownerId) {
+        Singularity singularity = ACTIVE.remove(ownerId);
+        if (singularity != null) {
+            restoreFrozen(singularity.world, singularity);
+            singularity.visual.remove(Entity.RemovalReason.DISCARDED);
+        }
+    }
+
     public static void tick(ServerWorld world, long tick) {
         ACTIVE.entrySet().removeIf(entry -> {
             Singularity singularity = entry.getValue();
@@ -137,15 +145,23 @@ public final class BlackHoleSystem {
         if (!KodConfig.values.allowTerrainDestruction) return;
         int radius = Math.max(10, Math.min(20, KodConfig.values.blackHoleTerrainRadius));
         BlockPos origin = new BlockPos(center);
-        for (BlockPos pos : BlockPos.iterateOutwards(origin, radius, radius, radius)) {
-            if (pos.getSquaredDistance(origin) > radius * radius) continue;
-            if (!world.canPlayerModifyAt(owner, pos)) continue;
-            String id = world.getBlockState(pos).getBlock().getTranslationKey();
-            if (!(id.endsWith(".stone") || id.endsWith(".deepslate") || id.endsWith(".dirt")
-                    || id.endsWith(".grass_block") || id.endsWith(".sand") || id.endsWith(".gravel")
-                    || id.endsWith(".netherrack") || id.endsWith(".end_stone"))) continue;
-            if (world.getBlockState(pos).getHardness(world, pos) >= 0) {
-                world.breakBlock(pos, true, owner);
+        // Consume small randomized pockets rather than flattening the entire sphere.
+        for (int cluster = 0; cluster < 28; cluster++) {
+            double angle = world.random.nextDouble() * Math.PI * 2.0;
+            int distance = 10 + world.random.nextInt(Math.max(1, radius - 9));
+            int vertical = world.random.nextInt(9) - 4;
+            BlockPos pocket = origin.add((int) Math.round(Math.cos(angle) * distance),
+                    vertical, (int) Math.round(Math.sin(angle) * distance));
+            int pocketRadius = 1 + world.random.nextInt(3);
+            for (BlockPos pos : BlockPos.iterateOutwards(pocket, pocketRadius, pocketRadius, pocketRadius)) {
+                if (pos.getSquaredDistance(pocket) > pocketRadius * pocketRadius
+                        || pos.getSquaredDistance(origin) > radius * radius) continue;
+                if (!world.canPlayerModifyAt(owner, pos)) continue;
+                String id = world.getBlockState(pos).getBlock().getTranslationKey();
+                if (!(id.endsWith(".stone") || id.endsWith(".deepslate") || id.endsWith(".dirt")
+                        || id.endsWith(".grass_block") || id.endsWith(".sand") || id.endsWith(".gravel")
+                        || id.endsWith(".netherrack") || id.endsWith(".end_stone"))) continue;
+                if (world.getBlockState(pos).getHardness(world, pos) >= 0) world.breakBlock(pos, true, owner);
             }
         }
     }

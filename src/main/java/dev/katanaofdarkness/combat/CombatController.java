@@ -2,6 +2,7 @@ package dev.katanaofdarkness.combat;
 
 import dev.katanaofdarkness.config.KodConfig;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import dev.katanaofdarkness.network.KodNetwork;
@@ -27,10 +28,22 @@ public final class CombatController {
     private static final Map<String, Long> COOLDOWNS = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> SIPHON_END = new ConcurrentHashMap<>();
     private static final Map<UUID, DashState> DASHES = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> HOLE_CHARGE_START = new ConcurrentHashMap<>();
     private static long tick;
     private CombatController() {}
 
     public static void register() {
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            UUID id = handler.player.getUuid();
+            String suffix = ":" + id;
+            COOLDOWNS.keySet().removeIf(key -> key.endsWith(suffix));
+            SIPHON_END.remove(id);
+            DASHES.remove(id);
+            HOLE_CHARGE_START.remove(id);
+            CoinSystem.cleanup(id);
+            ShadowRunSystem.cleanup(id);
+            BlackHoleSystem.cleanup(id);
+        });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             tick++;
             for (ServerWorld world : server.getWorlds()) {
@@ -66,6 +79,8 @@ public final class CombatController {
             case 2 -> shadowRun(player);
             case 3 -> siphon(player);
             case 4 -> blackHole(player);
+            case 5 -> beginBlackHoleCharge(player);
+            case 6 -> HOLE_CHARGE_START.remove(player.getUuid());
             default -> { }
         }
     }
@@ -114,7 +129,13 @@ public final class CombatController {
         SoundManager.siphon(player);
     }
 
+    private static void beginBlackHoleCharge(PlayerEntity player) {
+        HOLE_CHARGE_START.putIfAbsent(player.getUuid(), tick);
+    }
+
     private static void blackHole(PlayerEntity player) {
+        Long chargeStarted = HOLE_CHARGE_START.remove(player.getUuid());
+        if (chargeStarted == null || tick - chargeStarted < KodConfig.values.blackHoleChargeTicks) return;
         if (cooling(player, "hole", KodConfig.values.blackHoleCooldownTicks)) return;
         BlackHoleSystem.start(player, tick);
         SoundManager.singularity(player);
@@ -154,6 +175,7 @@ public final class CombatController {
                 Vec3d beforeDash = player.getPos();
                 Vec3d step = dash.direction.multiply(stepDistance);
                 player.move(MovementType.SELF, step);
+                player.fallDistance = 0.0F;
                 if (tick % 2 == 0) {
                     ShadowCloneEntity afterimage = new ShadowCloneEntity(KatanaOfDarkness.SHADOW_CLONE, world);
                     afterimage.refreshPositionAndAngles(beforeDash.x, beforeDash.y, beforeDash.z,
@@ -164,7 +186,10 @@ public final class CombatController {
                 }
                 dash.distanceRemaining -= stepDistance;
                 VfxManager.dashWake(world, player.getPos().add(0, 0.8, 0));
-                if (dash.distanceRemaining <= 0.0001 || player.horizontalCollision || player.verticalCollision) DASHES.remove(player.getUuid());
+                if (dash.distanceRemaining <= 0.0001 || player.horizontalCollision || player.verticalCollision) {
+                    player.fallDistance = 0.0F;
+                    DASHES.remove(player.getUuid());
+                }
             }
 
             Long siphon = SIPHON_END.get(player.getUuid());

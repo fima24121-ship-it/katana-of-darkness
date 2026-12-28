@@ -2,6 +2,7 @@ package dev.katanaofdarkness.client;
 
 import dev.katanaofdarkness.KatanaOfDarkness;
 import dev.katanaofdarkness.network.KodNetwork;
+import dev.katanaofdarkness.config.KodConfig;
 import dev.katanaofdarkness.client.render.CoinVisualEntityRenderer;
 import dev.katanaofdarkness.client.render.SlashVisualEntityRenderer;
 import dev.katanaofdarkness.client.render.BlackHoleVisualEntityRenderer;
@@ -56,6 +57,7 @@ public final class KatanaClient implements ClientModInitializer {
             boolean holdingKatana = client.player.getMainHandStack().isOf(KatanaOfDarkness.KATANA)
                     || client.player.getOffHandStack().isOf(KatanaOfDarkness.KATANA);
             if (!holdingKatana) {
+                if (holeHoldTicks > 0 && !holeSent) send(6);
                 resetInputState();
                 WeaponAnimationController.tick(client);
                 return;
@@ -83,12 +85,14 @@ public final class KatanaClient implements ClientModInitializer {
             }
 
             if (hole.isPressed()) {
+                if (holeHoldTicks == 0) send(5);
                 holeHoldTicks++;
-                if (holeHoldTicks >= 70 && !holeSent) {
+                if (holeHoldTicks >= KodConfig.values.blackHoleChargeTicks + 5 && !holeSent) {
                     send(4);
                     holeSent = true;
                 }
             } else {
+                if (holeHoldTicks > 0 && !holeSent) send(6);
                 holeHoldTicks = 0;
                 holeSent = false;
             }
@@ -157,6 +161,10 @@ public final class KatanaClient implements ClientModInitializer {
     public static String getSiphonKeyName() {
         return siphon == null ? "G" : siphon.getBoundKeyLocalizedText().getString();
     }
+
+    public static boolean isBlackHoleCharging() { return holeHoldTicks > 0 && !holeSent; }
+    public static int getBlackHoleChargeTicks() { return holeHoldTicks; }
+    public static int getMaxBlackHoleChargeTicks() { return KodConfig.values.blackHoleChargeTicks; }
 
     public static String getHoleKeyName() {
         return hole == null ? "X" : hole.getBoundKeyLocalizedText().getString();

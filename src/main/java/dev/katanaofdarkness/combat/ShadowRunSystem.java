@@ -20,6 +20,13 @@ public final class ShadowRunSystem {
     private static final Map<UUID, Long> START = new HashMap<>();
     private static final java.util.Set<UUID> BOOSTED = new java.util.HashSet<>();
     private ShadowRunSystem() {}
+    public static void cleanup(UUID playerId) {
+        END.remove(playerId);
+        NEXT_PULSE.remove(playerId);
+        START.remove(playerId);
+        BOOSTED.remove(playerId);
+    }
+
     public static void start(PlayerEntity player, long tick, int duration) {
         END.put(player.getUuid(), tick + duration);
         NEXT_PULSE.put(player.getUuid(), tick + 10);

@@ -71,7 +71,7 @@ public final class CoinSystem {
             Vec3d spread = right.multiply((i - (coins - 1) / 2.0) * KodConfig.values.coinSpread);
             Vec3d velocity = direction.add(spread).normalize().multiply(KodConfig.values.coinSpeed + verifiedChargeTicks * KodConfig.values.coinChargeSpeedBonus);
             Shot shot = new Shot(player.getUuid(), world, origin, velocity, KodConfig.values.coinDamage * multiplier,
-                    precision, coins == 9 || precisionFinal);
+                    precision, !precision && coins == 9, coins == 9 || precisionFinal);
             world.spawnEntity(shot.visual);
             SHOTS.add(shot);
         }
@@ -106,6 +106,10 @@ public final class CoinSystem {
                     .stream().min(Comparator.comparingDouble(e -> e.squaredDistanceTo(shot.position))).orElse(null);
             if (hit != null) {
                 shot.hitEntities.add(hit.getUuid());
+                if (shot.finisher && !shot.finisherDetonated) {
+                    impact(world, hit.getPos(), shot);
+                    shot.finisherDetonated = true;
+                }
                 boolean damaged = hit.damage(owner == null ? net.minecraft.entity.damage.DamageSource.MAGIC
                         : net.minecraft.entity.damage.DamageSource.player(owner), (float) shot.damage);
                 if (shot.precision && damaged) {
@@ -173,11 +177,11 @@ public final class CoinSystem {
     }
 
     private static void impact(ServerWorld world, Vec3d at, Shot shot) {
-        boolean railgun = shot.railgun;
-        world.spawnParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, railgun ? 8 : 2, 0.3, 0.3, 0.3, 0.04);
-        world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, at.x, at.y, at.z, railgun ? 80 : 12,
-                railgun ? 1.8 : 0.35, railgun ? 1.8 : 0.35, railgun ? 1.8 : 0.35, 0.035);
-        if (railgun) {
+        boolean finisher = shot.finisher;
+        world.spawnParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, finisher ? 8 : 2, 0.3, 0.3, 0.3, 0.04);
+        world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, at.x, at.y, at.z, finisher ? 80 : 12,
+                finisher ? 1.8 : 0.35, finisher ? 1.8 : 0.35, finisher ? 1.8 : 0.35, 0.035);
+        if (finisher) {
             Box area = new Box(at, at).expand(KodConfig.values.railgunImpactRadius);
             for (LivingEntity entity : world.getEntitiesByClass(LivingEntity.class, area,
                     e -> e.isAlive() && !e.getUuid().equals(shot.owner))) {
@@ -187,16 +191,17 @@ public final class CoinSystem {
     }
 
     private static final class Shot {
-        final UUID owner; final ServerWorld world; double damage; final boolean precision, railgun;
+        final UUID owner; final ServerWorld world; double damage; final boolean precision, railgun, finisher;
+        boolean finisherDetonated;
         Vec3d position, velocity; int age, blocksPenetrated;
         final CoinVisualEntity visual;
         float spin;
         final Set<UUID> hitEntities = new HashSet<>();
         int bounces;
         final int maxBounces = 5;
-        Shot(UUID owner, ServerWorld world, Vec3d position, Vec3d velocity, double damage, boolean precision, boolean railgun) {
+        Shot(UUID owner, ServerWorld world, Vec3d position, Vec3d velocity, double damage, boolean precision, boolean railgun, boolean finisher) {
             this.owner=owner; this.world=world; this.position=position; this.velocity=velocity;
-            this.damage=damage; this.precision=precision; this.railgun=railgun;
+            this.damage=damage; this.precision=precision; this.railgun=railgun; this.finisher=finisher;
             this.visual = new CoinVisualEntity(KatanaOfDarkness.COIN_VISUAL, world);
             this.visual.refreshPositionAndAngles(position.x, position.y, position.z, 0.0F, 0.0F);
             this.visual.setLarge(precision);

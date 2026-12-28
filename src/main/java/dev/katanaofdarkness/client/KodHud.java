@@ -30,7 +30,7 @@ public final class KodHud {
                 || client.player.getOffHandStack().isOf(KatanaOfDarkness.KATANA);
         if (!holding) return;
 
-        int x = 8, y = 8, width = 224, height = 151;
+        int x = 8, y = 8, width = 224, height = 169;
         DrawableHelper.fill(matrices, x, y, x + width, y + height, 0xD00A0B12);
         DrawableHelper.fill(matrices, x, y, x + width, y + 2, 0xFFE7E9F1);
         DrawableHelper.fill(matrices, x, y, x + 1, y + height, 0xFF5C4B85);
@@ -66,4 +66,15 @@ public final class KodHud {
                 ? "COIN CHARGE  " + (charge * 100 / maxCharge) + "%"
                 : "HOLD " + KatanaClient.getCoinKeyName() + " TO CHARGE";
         client.textRenderer.draw(matrices, status, barX, y + 136, 0xFFF0EDF8);
+
+        int holeCharge = KatanaClient.getBlackHoleChargeTicks();
+        int holeMax = Math.max(1, KatanaClient.getMaxBlackHoleChargeTicks());
+        int holeY = y + 151;
+        DrawableHelper.fill(matrices, barX, holeY, barX + barWidth, holeY + 6, 0xFF292632);
+        int holeFill = Math.max(0, Math.min(barWidth, holeCharge * barWidth / holeMax));
+        if (holeFill > 0) DrawableHelper.fill(matrices, barX, holeY, barX + holeFill, holeY + 6, 0xFF8A78B9);
+        if (KatanaClient.isBlackHoleCharging()) {
+            client.textRenderer.draw(matrices, "SINGULARITY CHARGE  " + (holeCharge * 100 / holeMax) + "%",
+                    barX, y + 158, 0xFFD8D0F0);
+        }
     }}
