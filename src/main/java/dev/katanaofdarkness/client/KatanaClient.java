@@ -19,6 +19,7 @@ public final class KatanaClient implements ClientModInitializer {
     private static int holeHoldTicks;
     private static boolean holeSent;
     @Override public void onInitializeClient() {
+        WeaponAnimationController.register();
         dash = bind("key.kod.dash", GLFW.GLFW_KEY_V);
         shadow = bind("key.kod.shadow_run", GLFW.GLFW_KEY_Z);
         siphon = bind("key.kod.black_flame", GLFW.GLFW_KEY_G);
@@ -27,6 +28,7 @@ public final class KatanaClient implements ClientModInitializer {
         precision = bind("key.kod.precision_coin", GLFW.GLFW_KEY_R);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null || client.getNetworkHandler() == null) return;
+            WeaponAnimationController.tick(client);
             if (dash.wasPressed()) send(1);
             if (shadow.wasPressed()) send(2);
             if (siphon.wasPressed()) send(3);
@@ -52,6 +54,7 @@ public final class KatanaClient implements ClientModInitializer {
     private static KeyBinding bind(String translation, int key) { return KeyBindingHelper.registerKeyBinding(new KeyBinding(translation, InputUtil.Type.KEYSYM, key, "category.kod.controls")); }
     private static void send(int ability) { PacketByteBuf b = PacketByteBufs.create(); b.writeVarInt(ability); ClientPlayNetworking.send(KodNetwork.ABILITY, b); }
     private static void sendCoin(int charge, boolean precisionMode) {
+        WeaponAnimationController.triggerFire();
         PacketByteBuf b = PacketByteBufs.create();
         b.writeVarInt(charge);
         b.writeBoolean(precisionMode);
