@@ -3,9 +3,9 @@ package dev.katanaofdarkness.combat;
 import dev.katanaofdarkness.KatanaOfDarkness;
 import dev.katanaofdarkness.config.KodConfig;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.ItemEntity;
+import dev.katanaofdarkness.entity.CoinVisualEntity;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
+
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
@@ -140,8 +140,12 @@ public final class CoinSystem {
             } else {
                 shot.position = next;
             }
+            shot.spin += (float) (22.0 + shot.velocity.length() * 9.0);
             shot.visual.setPosition(shot.position.x, shot.position.y, shot.position.z);
             shot.visual.setVelocity(shot.velocity);
+            shot.visual.setYaw(shot.visual.getYaw() + shot.spin * 0.55F);
+            shot.visual.setPitch(shot.visual.getPitch() + shot.spin * 0.72F);
+            shot.visual.setRoll(shot.spin);
             world.spawnParticles(ParticleTypes.END_ROD, shot.position.x, shot.position.y, shot.position.z, 1, 0, 0, 0, 0);
             if (shot.age > 100 || shot.velocity.lengthSquared() < 0.012) {
                 impact(world, shot.position, shot);
@@ -168,14 +172,15 @@ public final class CoinSystem {
     private static final class Shot {
         final UUID owner; final ServerWorld world; final double damage; final boolean precision, railgun;
         Vec3d position, velocity; int age, blocksPenetrated;
-        final ItemEntity visual;
+        final CoinVisualEntity visual;
+        float spin;
         int bounces;
         final int maxBounces = 5;
         Shot(UUID owner, ServerWorld world, Vec3d position, Vec3d velocity, double damage, boolean precision, boolean railgun) {
             this.owner=owner; this.world=world; this.position=position; this.velocity=velocity;
             this.damage=damage; this.precision=precision; this.railgun=railgun;
-            this.visual = new ItemEntity(world, position.x, position.y, position.z, new ItemStack(KatanaOfDarkness.DARK_COIN));
-            this.visual.setPickupDelay(32767);
+            this.visual = new CoinVisualEntity(KatanaOfDarkness.COIN_VISUAL, world);
+            this.visual.refreshPositionAndAngles(position.x, position.y, position.z, 0.0F, 0.0F);
             this.visual.setNoGravity(true);
             this.visual.setInvulnerable(true);
             this.visual.setVelocity(velocity);

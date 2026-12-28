@@ -3,11 +3,14 @@ package dev.katanaofdarkness;
 import dev.katanaofdarkness.combat.CombatController;
 import dev.katanaofdarkness.config.KodConfig;
 import dev.katanaofdarkness.item.DarknessKatanaItem;
+import dev.katanaofdarkness.entity.CoinVisualEntity;
 import dev.katanaofdarkness.network.KodNetwork;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.SpawnGroup;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.registry.Registry;
 import org.slf4j.Logger;
@@ -23,6 +26,12 @@ public final class KatanaOfDarkness implements ModInitializer {
     public static final Item DARK_COIN = Registry.register(Registry.ITEM,
             new Identifier(MOD_ID, "dark_coin"),
             new Item(new FabricItemSettings().maxCount(64).group(ItemGroup.COMBAT)));
+
+    public static final EntityType<CoinVisualEntity> COIN_VISUAL = Registry.register(Registry.ENTITY_TYPE,
+            new Identifier(MOD_ID, "coin_visual"),
+            EntityType.Builder.create(CoinVisualEntity::new, SpawnGroup.MISC)
+                    .setDimensions(0.42F, 0.42F).maxTrackingRange(64).trackingTickInterval(1)
+                    .disableSaving().build("coin_visual"));
 
     @Override public void onInitialize() {
         KodConfig.load();
