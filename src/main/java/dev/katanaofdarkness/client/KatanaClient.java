@@ -14,6 +14,8 @@ import org.lwjgl.glfw.GLFW;
 
 public final class KatanaClient implements ClientModInitializer {
     private static KeyBinding dash, shadow, siphon, hole;
+    private static int holeHoldTicks;
+    private static boolean holeSent;
     @Override public void onInitializeClient() {
         dash = bind("key.kod.dash", GLFW.GLFW_KEY_V);
         shadow = bind("key.kod.shadow_run", GLFW.GLFW_KEY_Z);
@@ -24,7 +26,13 @@ public final class KatanaClient implements ClientModInitializer {
             if (dash.wasPressed()) send(1);
             if (shadow.wasPressed()) send(2);
             if (siphon.wasPressed()) send(3);
-            if (hole.wasPressed()) send(4);
+            if (hole.isPressed()) {
+                holeHoldTicks++;
+                if (holeHoldTicks >= 70 && !holeSent) { send(4); holeSent = true; }
+            } else {
+                holeHoldTicks = 0;
+                holeSent = false;
+            }
         });
         KatanaOfDarkness.LOGGER.info("KATANA OF DARKNESS client controls registered");
     }
