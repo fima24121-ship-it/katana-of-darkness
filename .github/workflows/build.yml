@@ -21,6 +21,8 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: gradle
+      - name: Validate model and texture resources
+        run: python3 scripts/validate_resources.py
       - name: Build mod
         run: chmod +x ./gradlew && ./gradlew clean build --no-daemon
       - name: Upload mod JAR
