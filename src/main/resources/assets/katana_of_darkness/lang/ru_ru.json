@@ -6,5 +6,6 @@
   "key.kod.black_hole": "Чёрная дыра (удерживать)",
   "key.kod.coin_fire": "Зарядить пушку монет",
   "key.kod.precision_coin": "Точная монета",
-  "category.kod.controls": "Катана тьмы"
+  "category.kod.controls": "Катана тьмы",
+  "item.katana_of_darkness.dark_coin": "Тёмная монета"
 }
