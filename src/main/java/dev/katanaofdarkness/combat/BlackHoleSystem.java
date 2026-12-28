@@ -18,13 +18,14 @@ public final class BlackHoleSystem {
     private BlackHoleSystem() {}
     public static void start(PlayerEntity player, long tick) {
         if (ACTIVE.containsKey(player.getUuid())) return;
-        ACTIVE.put(player.getUuid(), new Singularity(player.getPos().add(0, 10, 0), tick));
+        ACTIVE.put(player.getUuid(), new Singularity((ServerWorld) player.getWorld(), player.getPos().add(0, 10, 0), tick));
     }
     public static void tick(ServerWorld world, long tick) {
         ACTIVE.entrySet().removeIf(entry -> {
+            Singularity s = entry.getValue();
+            if (s.world != world) return false;
             PlayerEntity owner = world.getPlayerByUuid(entry.getKey());
             if (owner == null || owner.isRemoved()) return true;
-            Singularity s = entry.getValue();
             long elapsed = tick - s.start;
             Vec3d c = s.center;
             if (elapsed < 20) {
@@ -58,6 +59,7 @@ public final class BlackHoleSystem {
                     target.addVelocity(away.x * 2.2, Math.max(0.8, away.y * 2.2), away.z * 2.2);
                     target.damage(net.minecraft.entity.damage.DamageSource.MAGIC, 18.0F);
                 }
+                consumeEligibleTerrain(world, owner, c);
                 for (int i=0;i<5;i++) {
                     world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, c.x + i*1.3, c.y, c.z - i*0.8, 22, .3, 2, .3, .1);
                 }
@@ -65,8 +67,22 @@ public final class BlackHoleSystem {
             return elapsed > 230;
         });
     }
+    private static void consumeEligibleTerrain(ServerWorld world, PlayerEntity owner, Vec3d center) {
+        if (!KodConfig.values.allowTerrainDestruction) return;
+        int radius = Math.max(10, Math.min(20, KodConfig.values.blackHoleTerrainRadius));
+        BlockPos origin = new BlockPos(center);
+        for (BlockPos pos : BlockPos.iterateOutwards(origin, radius, radius, radius)) {
+            if (pos.getSquaredDistance(origin) > radius * radius) continue;
+            if (!world.canPlayerModifyAt(owner, pos)) continue;
+            String id = world.getBlockState(pos).getBlock().getTranslationKey();
+            if (!(id.endsWith(".stone") || id.endsWith(".deepslate") || id.endsWith(".dirt")
+                    || id.endsWith(".grass_block") || id.endsWith(".sand") || id.endsWith(".gravel")
+                    || id.endsWith(".netherrack") || id.endsWith(".end_stone"))) continue;
+            if (world.getBlockState(pos).getHardness(world, pos) >= 0) world.breakBlock(pos, true, owner);
+        }
+    }
     private static final class Singularity {
-        final Vec3d center; final long start; boolean finished;
-        Singularity(Vec3d center,long start){this.center=center;this.start=start;}
+        final ServerWorld world; final Vec3d center; final long start; boolean finished;
+        Singularity(ServerWorld world, Vec3d center,long start){this.world=world;this.center=center;this.start=start;}
     }
 }
