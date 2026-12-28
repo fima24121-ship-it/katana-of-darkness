@@ -33,7 +33,7 @@ except Exception as exc:
     errors.append(f"{mod_json}: invalid JSON ({exc})")
 
 if errors:
-    print("\\n".join(errors))
+    print("\n".join(errors))
     raise SystemExit(1)
 
 print(f"Validated {len(models)} model JSON files and source texture references.")
@@ -61,11 +61,26 @@ if jars:
                 "assets/katana_of_darkness/textures/item/chain.png",
                 "assets/katana_of_darkness/textures/item/coin.png",
             ]
+            required_classes = [
+                "dev/katanaofdarkness/entity/CoinVisualEntity.class",
+                "dev/katanaofdarkness/client/render/CoinVisualEntityRenderer.class",
+                "dev/katanaofdarkness/entity/SlashVisualEntity.class",
+                "dev/katanaofdarkness/client/render/SlashVisualEntityRenderer.class",
+                "dev/katanaofdarkness/entity/BlackHoleVisualEntity.class",
+                "dev/katanaofdarkness/client/render/BlackHoleVisualEntityRenderer.class",
+                "dev/katanaofdarkness/entity/ShadowCloneEntity.class",
+                "dev/katanaofdarkness/client/render/ShadowCloneEntityRenderer.class",
+                "dev/katanaofdarkness/entity/SiphonLinkEntity.class",
+                "dev/katanaofdarkness/client/render/SiphonLinkEntityRenderer.class",
+            ]
             missing = [entry for entry in required if entry not in names]
+            missing_classes = [entry for entry in required_classes if entry not in names]
             if missing:
                 errors.append(f"{jar_path.name}: missing packaged runtime resources: {missing}")
-            else:
-                print(f"Verified {jar_path.name}: metadata, katana/coin models and all five required PNG textures are packaged.")
+            if missing_classes:
+                errors.append(f"{jar_path.name}: missing custom entity/render classes: {missing_classes}")
+            if not missing and not missing_classes:
+                print(f"Verified {jar_path.name}: models, five PNG textures, and ten custom entity/render classes are packaged.")
             if any(name.endswith(".java") for name in names):
                 errors.append(f"{jar_path.name}: source files unexpectedly present in runtime JAR")
     except zipfile.BadZipFile:
