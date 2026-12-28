@@ -77,7 +77,8 @@ public final class CombatController {
     private static void dash(PlayerEntity player) {
         if (cooling(player, "dash", KodConfig.values.dashCooldownTicks)) return;
         Vec3d direction = player.getRotationVec(1.0F).normalize();
-        DASHES.put(player.getUuid(), new DashState(direction, 10));
+        double dashSpeed = Math.max(0.25, KodConfig.values.dashSpeed);
+        DASHES.put(player.getUuid(), new DashState(direction, (int) Math.ceil(15.0 / dashSpeed)));
         player.fallDistance = 0;
         SoundManager.dash(player);
     }
@@ -116,7 +117,7 @@ public final class CombatController {
         for (PlayerEntity player : world.getPlayers()) {
             DashState dash = DASHES.get(player.getUuid());
             if (dash != null) {
-                Vec3d step = dash.direction.multiply(1.5);
+                Vec3d step = dash.direction.multiply(Math.max(0.25, KodConfig.values.dashSpeed));
                 player.move(MovementType.SELF, step);
                 VfxManager.dashWake(world, player.getPos().add(0, 0.8, 0));
                 world.spawnParticles(ParticleTypes.SWEEP_ATTACK, player.getX(), player.getY() + 0.8, player.getZ(), 3, 0.35, 0.25, 0.35, 0);
