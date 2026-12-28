@@ -16,16 +16,19 @@ import java.util.concurrent.ConcurrentHashMap;
 /** All damage, cooldowns and movement impulses are decided on the logical server. */
 public final class CombatController {
     private static final Map<String, Long> COOLDOWNS = new ConcurrentHashMap<>();
-    private static final Map<UUID, Long> SHADOW_END = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> SIPHON_END = new ConcurrentHashMap<>();
-    private static final Map<UUID, Long> HOLE_END = new ConcurrentHashMap<>();
     private static long tick;
     private CombatController() {}
 
     public static void register() {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             tick++;
-            for (ServerWorld world : server.getWorlds()) tickWorld(world);
+            for (ServerWorld world : server.getWorlds()) {
+                tickWorld(world);
+                CoinSystem.tick(world);
+                ShadowRunSystem.tick(world, tick);
+                BlackHoleSystem.tick(world, tick);
+            }
             if ((tick % 200) == 0) {
                 COOLDOWNS.keySet().removeIf(key -> server.getPlayerManager().getPlayerList().stream()
                         .noneMatch(player -> key.endsWith(player.getUuidAsString())));
@@ -77,7 +80,7 @@ public final class CombatController {
 
     private static void shadowRun(PlayerEntity player) {
         if (cooling(player, "shadow", KodConfig.values.shadowRunCooldownTicks)) return;
-        SHADOW_END.put(player.getUuid(), tick + KodConfig.values.shadowRunDurationTicks);
+        ShadowRunSystem.start(player, tick, KodConfig.values.shadowRunDurationTicks);
     }
 
     private static void siphon(PlayerEntity player) {
@@ -87,7 +90,7 @@ public final class CombatController {
 
     private static void blackHole(PlayerEntity player) {
         if (cooling(player, "hole", KodConfig.values.blackHoleCooldownTicks)) return;
-        HOLE_END.put(player.getUuid(), tick + 200);
+        BlackHoleSystem.start(player, tick);
     }
 
     private static boolean cooling(PlayerEntity player, String ability, int duration) {
@@ -100,16 +103,6 @@ public final class CombatController {
 
     private static void tickWorld(ServerWorld world) {
         for (PlayerEntity player : world.getPlayers()) {
-            Long shadow = SHADOW_END.get(player.getUuid());
-            if (shadow != null) {
-                if (shadow <= tick) SHADOW_END.remove(player.getUuid());
-                else if (player.isSprinting()) {
-                    Vec3d velocity = player.getVelocity();
-                    double factor = (KodConfig.values.shadowRunSpeed - 1.0) * 0.12;
-                    player.addVelocity(velocity.x * factor, 0, velocity.z * factor);
-                }
-            }
-
             Long siphon = SIPHON_END.get(player.getUuid());
             if (siphon != null) {
                 if (siphon <= tick) SIPHON_END.remove(player.getUuid());
@@ -127,24 +120,7 @@ public final class CombatController {
                 }
             }
 
-            Long hole = HOLE_END.get(player.getUuid());
-            if (hole != null) {
-                if (hole <= tick) HOLE_END.remove(player.getUuid());
-                else if (tick % 5 == 0) {
-                    Vec3d center = player.getPos().add(0, 10, 0);
-                    Box box = player.getBoundingBox().expand(KodConfig.values.blackHoleRadius);
-                    for (LivingEntity target : world.getEntitiesByClass(LivingEntity.class, box,
-                            entity -> entity != player && entity.isAlive())) {
-                        Vec3d pull = center.subtract(target.getPos());
-                        double distance = Math.max(2.0, pull.length());
-                        Vec3d impulse = pull.normalize().multiply(Math.min(0.42, 8.0 / distance));
-                        target.addVelocity(impulse.x, impulse.y, impulse.z);
-                        if (tick % 20 == 0) {
-                            target.damage(DamageSource.MAGIC, (float) (KodConfig.values.blackHoleDamagePerSecond / 4.0));
-                        }
-                    }
-                }
-            }
+
         }
     }
 }
