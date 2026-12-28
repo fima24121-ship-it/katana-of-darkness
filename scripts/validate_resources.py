@@ -39,7 +39,7 @@ if errors:
 print(f"Validated {len(models)} model JSON files and source texture references.")
 
 libs = ROOT / "build" / "libs"
-jars = sorted(p for p in libs.glob("*.jar") if not p.name.endswith("-sources.jar"))
+jars = sorted(p for p in libs.glob("*.jar") if not p.name.endswith("-sources.jar") and not p.name.endswith("-dev.jar"))
 source_jars = list(libs.glob("*-sources.jar"))
 if len(jars) != 1:
     errors.append(f"Expected exactly one distributable JAR in {libs}, found {len(jars)}: {[p.name for p in jars]}")
