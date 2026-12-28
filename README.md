@@ -1,23 +1,33 @@
 # KATANA OF DARKNESS
 
-A clean Fabric mod implementation for Minecraft 1.18.2 / Java 17.
+A dark anime-inspired katana combat mod for **Minecraft 1.18.2 / Fabric**.
 
-## Build
-
-Use JDK 17 and run `./gradlew clean build --no-daemon`.
+## Requirements
+- Minecraft 1.18.2
+- Fabric Loader 0.14.25 or newer
+- Fabric API for Minecraft 1.18.2
+- Java 17
 
 ## Controls
+| Key | Ability |
+|---|---|
+| Right-click with the katana | Three-stage melee combo |
+| V | Void dash in the look direction |
+| Z | Shadow Run (10 seconds) |
+| G | Black Flame Life Siphon |
+| Hold X for 3.5 seconds | Black Hole Ultimate |
+| Hold F, then release | Charge coin cannon: 3 / 6 / 9 coins |
+| R | Precision coin; successful hits build toward a final railgun shot |
 
-- Right-click with the Katana: melee strike (server-authoritative hit calculation).
-- `V`: Void Dash.
-- `Z`: Shadow Run.
-- `G`: Black Flame Life Siphon.
-- `X`: Black Hole Ultimate.
+## Build
+Windows: `gradlew.bat clean build --no-daemon`
 
-## Current implementation stage
+Linux/macOS: `chmod +x ./gradlew && ./gradlew clean build --no-daemon`
 
-This repository is being built in verified stages. The first source drop establishes the Fabric project, item registration, client/server networking, central configuration and server-side combat runtime. The full model, custom render/animation pipeline, coin/cannon projectiles, charged shots, precision coin, ultimate charge choreography, custom audio and VFX assets are not yet complete. No gameplay or build success is claimed until CI runs.
+The distributable JAR is written to `build/libs/`.
 
 ## Configuration
+After first launch, edit `config/katana-of-darkness.json`. Values include melee damage/range, ability cooldowns, dash speed, siphon radius/damage, black-hole radius/damage and terrain-destruction toggle. Terrain destruction is disabled by default.
 
-On first launch the mod writes `config/katana-of-darkness.json`. Damage, ranges, durations and cooldowns can be tuned there.
+## Implementation notes
+Combat decisions and projectile simulation run on the logical server. Client code is limited to key input and packet sending. The project is under active development; visual polish, final animation work, sounds and additional effects are still being expanded.
