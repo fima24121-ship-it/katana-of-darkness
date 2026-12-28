@@ -69,7 +69,6 @@ public final class CombatController {
         player.velocityModified = true;
         SoundManager.slash(player, stage);
         VfxManager.slash(world, player.getPos(), look, stage);
-        world.spawnParticles(ParticleTypes.SWEEP_ATTACK, center.x, center.y, center.z, stage, 0.15, 0.12, 0.15, 0);
         world.spawnParticles(ParticleTypes.CRIT, center.x, center.y, center.z, stage * 5, 0.35, 0.25, 0.35, 0.04);
         world.spawnParticles(ParticleTypes.SMOKE, center.x, center.y, center.z, stage * 4, 0.35, 0.25, 0.35, 0.02);
     }

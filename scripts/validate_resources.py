@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Validate model JSON and ensure every namespaced texture reference exists."""
+"""Validate model references and the final distributable mod JAR."""
 import json
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,7 +33,44 @@ except Exception as exc:
     errors.append(f"{mod_json}: invalid JSON ({exc})")
 
 if errors:
-    print("\n".join(errors))
+    print("\\n".join(errors))
     raise SystemExit(1)
 
-print(f"Validated {len(models)} item/block model JSON files and their texture references.")
+print(f"Validated {len(models)} model JSON files and source texture references.")
+
+libs = ROOT / "build" / "libs"
+jars = sorted(p for p in libs.glob("*.jar") if not p.name.endswith("-sources.jar"))
+source_jars = list(libs.glob("*-sources.jar"))
+if len(jars) != 1:
+    errors.append(f"Expected exactly one distributable JAR in {libs}, found {len(jars)}: {[p.name for p in jars]}")
+if source_jars:
+    errors.append(f"Unexpected separate source JAR(s): {[p.name for p in source_jars]}")
+
+if jars:
+    jar_path = jars[0]
+    try:
+        with zipfile.ZipFile(jar_path) as archive:
+            names = set(archive.namelist())
+            required = [
+                "fabric.mod.json",
+                "assets/katana_of_darkness/models/item/katana_of_darkness.json",
+                "assets/katana_of_darkness/models/item/dark_coin.json",
+                "assets/katana_of_darkness/textures/item/blade.png",
+                "assets/katana_of_darkness/textures/item/grip.png",
+                "assets/katana_of_darkness/textures/item/cannon.png",
+                "assets/katana_of_darkness/textures/item/chain.png",
+                "assets/katana_of_darkness/textures/item/coin.png",
+            ]
+            missing = [entry for entry in required if entry not in names]
+            if missing:
+                errors.append(f"{jar_path.name}: missing packaged runtime resources: {missing}")
+            else:
+                print(f"Verified {jar_path.name}: metadata, katana/coin models and all five required PNG textures are packaged.")
+            if any(name.endswith(".java") for name in names):
+                errors.append(f"{jar_path.name}: source files unexpectedly present in runtime JAR")
+    except zipfile.BadZipFile:
+        errors.append(f"{jar_path}: invalid ZIP/JAR archive")
+
+if errors:
+    print("\\n".join(errors))
+    raise SystemExit(1)

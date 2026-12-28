@@ -18,7 +18,7 @@ Dark anime-inspired katana combat for **Minecraft 1.18.2 / Fabric**.
 | Z | Shadow Run (10 seconds, aerial mobility and spectral attack pulses) |
 | G | Black Flame Life Siphon |
 | Hold X for 3.5 seconds | Black Hole Ultimate |
-| Hold F, then release | Charge cannon: 3 / 6 / 9 coins |
+| Hold C, then release | Charge cannon: 3 / 6 / 9 coins |
 | R | Precision coin; successful hits build toward a final railgun shot |
 
 The cannon charge duration is measured by the server from a charge-start packet. The client cannot choose the 3/6/9-coin tier by sending an arbitrary tick count.
@@ -36,7 +36,7 @@ chmod +x ./gradlew
 ./gradlew clean build --no-daemon
 ```
 
-The distributable JAR is written to `build/libs/`.
+The distributable mod JAR is written to `build/libs/`. It contains compiled mod classes and all runtime resources (models, textures, language files and metadata). The build intentionally produces one runtime JAR only; source code remains in this repository and is not shipped as a separate `-sources.jar` that could be mistaken for the installable mod.
 
 ## Configuration
 
@@ -62,5 +62,6 @@ After first launch, edit `config/katana-of-darkness.json`. Configuration include
 - Projectiles are removed on collision or timeout.
 - Terrain destruction is opt-in and additionally checks the player's block-modification permission.
 - Particle effects are bounded and use vanilla particle assets; no external resource pack is required.
+- The CI distribution check opens the built JAR and verifies that the mod metadata, item models and PNG textures are actually packaged inside it.
 
 This project is under active development. The current build is a functional implementation milestone; visual polish and in-game multiplayer verification are still ongoing.

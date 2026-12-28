@@ -65,7 +65,6 @@ public final class ShadowRunSystem {
                             target.damage(net.minecraft.entity.damage.DamageSource.player(player), 3.0F);
                         }
                     }
-                    world.spawnParticles(ParticleTypes.SWEEP_ATTACK, center.x, center.y, center.z, 2, .25, .2, .25, 0);
                 }
                 NEXT_PULSE.put(player.getUuid(), tick + 10);
             }
