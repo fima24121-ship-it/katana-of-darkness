@@ -73,9 +73,7 @@ public final class CoinSystem {
                     KodConfig.values.coinDamage * multiplier, precisionFinal);
             world.spawnEntity(coin.visual);
             SPECIAL_COINS.add(coin);
-            world.spawnParticles(ParticleTypes.END_ROD, origin.x, origin.y, origin.z, 7,
-                    0.10, 0.10, 0.10, 0.018);
-            player.addVelocity(-direction.x * 0.12, -direction.y * 0.08, -direction.z * 0.12);
+                player.addVelocity(-direction.x * 0.12, -direction.y * 0.08, -direction.z * 0.12);
             player.velocityModified = true;
             return;
         }
@@ -89,7 +87,6 @@ public final class CoinSystem {
             world.spawnEntity(shot.visual);
             SHOTS.add(shot);
         }
-        world.spawnParticles(ParticleTypes.END_ROD, origin.x, origin.y, origin.z, coins * 3, 0.12, 0.12, 0.12, 0.025);
         player.addVelocity(-direction.x * (0.12 + coins * 0.035), -direction.y * 0.08, -direction.z * (0.12 + coins * 0.035));
         player.velocityModified = true;
     }
@@ -202,10 +199,6 @@ public final class CoinSystem {
                     shot.position = hitResult.getPos().add(normal.multiply(0.055));
                     shot.bounces++;
                     SoundManager.coinRicochet(world, hitResult.getPos());
-                    world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, hitResult.getPos().x, hitResult.getPos().y,
-                            hitResult.getPos().z, 8, 0.08, 0.08, 0.08, 0.025);
-                    world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, hitResult.getPos().x, hitResult.getPos().y,
-                            hitResult.getPos().z, 5, 0.06, 0.06, 0.06, 0.015);
                 }
             } else {
                 shot.position = next;
@@ -217,7 +210,6 @@ public final class CoinSystem {
             shot.visual.setYaw(shot.spin * 0.55F);
             shot.visual.setPitch(shot.spin * 0.72F);
             shot.visual.setRoll(shot.spin);
-            world.spawnParticles(ParticleTypes.END_ROD, shot.position.x, shot.position.y, shot.position.z, 1, 0, 0, 0, 0);
             if (shot.age > 100 || shot.velocity.lengthSquared() < 0.012) {
                 impact(world, shot.position, shot);
                 shot.visual.remove(Entity.RemovalReason.DISCARDED);
@@ -258,10 +250,6 @@ public final class CoinSystem {
         int next = successful + 1;
         if (next >= KodConfig.values.precisionSuccessfulHits) PRECISION_HITS.remove(coin.owner);
         else PRECISION_HITS.put(coin.owner, next);
-        world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, coin.position.x, coin.position.y, coin.position.z,
-                12, 0.12, 0.12, 0.12, 0.035);
-        world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, coin.position.x, coin.position.y, coin.position.z,
-                7, 0.10, 0.10, 0.10, 0.02);
         SoundManager.coinRicochet(world, coin.position);
     }
 

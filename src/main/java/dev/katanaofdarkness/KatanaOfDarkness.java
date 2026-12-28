@@ -8,6 +8,7 @@ import dev.katanaofdarkness.entity.SlashVisualEntity;
 import dev.katanaofdarkness.entity.BlackHoleVisualEntity;
 import dev.katanaofdarkness.entity.ShadowCloneEntity;
 import dev.katanaofdarkness.entity.SiphonLinkEntity;
+import dev.katanaofdarkness.entity.LightningVisualEntity;
 import dev.katanaofdarkness.network.KodNetwork;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
@@ -60,6 +61,12 @@ public final class KatanaOfDarkness implements ModInitializer {
             EntityType.Builder.create(SiphonLinkEntity::new, SpawnGroup.MISC)
                     .setDimensions(0.12F, 0.12F).maxTrackingRange(64).trackingTickInterval(1)
                     .disableSaving().build("siphon_link"));
+
+    public static final EntityType<LightningVisualEntity> LIGHTNING_VISUAL = Registry.register(Registry.ENTITY_TYPE,
+            new Identifier(MOD_ID, "lightning_visual"),
+            EntityType.Builder.create(LightningVisualEntity::new, SpawnGroup.MISC)
+                    .setDimensions(0.2F, 12.0F).maxTrackingRange(80).trackingTickInterval(1)
+                    .disableSaving().build("lightning_visual"));
 
     @Override public void onInitialize() {
         KodConfig.load();

@@ -5,7 +5,6 @@ import dev.katanaofdarkness.KatanaOfDarkness;
 import dev.katanaofdarkness.entity.ShadowCloneEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
@@ -43,7 +42,12 @@ public final class ShadowRunSystem {
                 player.addVelocity(0, 0.72, 0);
                 player.velocityModified = true;
                 BOOSTED.add(player.getUuid());
-                world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, player.getX(), player.getY(), player.getZ(), 18, .45, .2, .45, .06);
+                ShadowCloneEntity jumpAfterimage = new ShadowCloneEntity(KatanaOfDarkness.SHADOW_CLONE, world);
+                jumpAfterimage.refreshPositionAndAngles(player.getX(), player.getY(), player.getZ(),
+                        player.getYaw(), player.getPitch());
+                jumpAfterimage.setLifetime(8);
+                jumpAfterimage.setVelocity(Vec3d.ZERO);
+                world.spawnEntity(jumpAfterimage);
             }
             float yaw = player.getYaw() * ((float) Math.PI / 180.0F);
             Vec3d forward = new Vec3d(-Math.sin(yaw), 0, Math.cos(yaw));
@@ -62,8 +66,6 @@ public final class ShadowRunSystem {
                 player.velocityModified = true;
             }
             if (player.isOnGround() && player.forwardSpeed > 0) player.jump();
-            world.spawnParticles(ParticleTypes.SOUL, player.getX(), player.getY()+0.8, player.getZ(), 5, .25, .45, .25, .02);
-            world.spawnParticles(ParticleTypes.SMOKE, player.getX(), player.getY()+0.2, player.getZ(), 3, .2, .1, .2, .01);
             if (tick >= NEXT_PULSE.getOrDefault(player.getUuid(), tick + 10)) {
                 Vec3d side = new Vec3d(-look.z, 0, look.x).normalize();
                 java.util.Set<UUID> hit = new java.util.HashSet<>();
@@ -81,7 +83,6 @@ public final class ShadowRunSystem {
 
                     Vec3d center = player.getPos().add(look.multiply(2.5)).add(side.multiply(clone * 1.15));
                     Box range = new Box(center, center).expand(1.35, 1.8, 1.35);
-                    world.spawnParticles(ParticleTypes.SOUL, center.x, center.y + .8, center.z, 6, .2, .35, .2, .02);
                     for (LivingEntity target : world.getEntitiesByClass(LivingEntity.class, range, e -> e != player && e.isAlive())) {
                         if (hit.add(target.getUuid()) && target.getPos().subtract(player.getPos()).normalize().dotProduct(look) > .1) {
                             target.damage(net.minecraft.entity.damage.DamageSource.player(player), 3.0F);

@@ -82,7 +82,6 @@ public final class BlackHoleSystem {
             long pullElapsed = elapsed - KodConfig.values.blackHoleFreezeTicks;
 
             if (pullElapsed <= KodConfig.values.blackHoleDurationTicks) {
-                VfxManager.singularity(world, center, pullElapsed);
                 Box pullArea = new Box(center, center).expand(KodConfig.values.blackHoleRadius);
                 for (LivingEntity target : world.getEntitiesByClass(LivingEntity.class, pullArea,
                         entity -> entity != owner && entity.isAlive())) {

@@ -186,7 +186,6 @@ public final class CombatController {
                     world.spawnEntity(afterimage);
                 }
                 dash.distanceRemaining -= stepDistance;
-                VfxManager.dashWake(world, player.getPos().add(0, 0.8, 0));
                 if (dash.distanceRemaining <= 0.0001 || player.horizontalCollision || player.verticalCollision) {
                     player.fallDistance = 0.0F;
                     DASHES.remove(player.getUuid());
