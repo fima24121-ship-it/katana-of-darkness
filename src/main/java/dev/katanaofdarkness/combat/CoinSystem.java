@@ -82,7 +82,9 @@ public final class CoinSystem {
             Shot shot = iterator.next();
             if (shot.world != world) continue;
             shot.age++;
-            // Coins are physical projectiles: gravity, drag and swept block collision.\n            shot.velocity = shot.velocity.add(0, -0.012, 0).multiply(0.992);\n            Vec3d next = shot.position.add(shot.velocity);
+            // Coins are physical projectiles: gravity, drag and swept block collision.
+            shot.velocity = shot.velocity.add(0, -0.012, 0).multiply(0.992);
+            Vec3d next = shot.position.add(shot.velocity);
             double radius = shot.precision ? 0.48 : 0.32;
             Box hitBox = new Box(next.x - radius, next.y - radius, next.z - radius,
                     next.x + radius, next.y + radius, next.z + radius);
