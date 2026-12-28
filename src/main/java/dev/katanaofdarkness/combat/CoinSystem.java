@@ -143,8 +143,8 @@ public final class CoinSystem {
             shot.spin += (float) (22.0 + shot.velocity.length() * 9.0);
             shot.visual.setPosition(shot.position.x, shot.position.y, shot.position.z);
             shot.visual.setVelocity(shot.velocity);
-            shot.visual.setYaw(shot.visual.getYaw() + shot.spin * 0.55F);
-            shot.visual.setPitch(shot.visual.getPitch() + shot.spin * 0.72F);
+            shot.visual.setYaw(shot.spin * 0.55F);
+            shot.visual.setPitch(shot.spin * 0.72F);
             shot.visual.setRoll(shot.spin);
             world.spawnParticles(ParticleTypes.END_ROD, shot.position.x, shot.position.y, shot.position.z, 1, 0, 0, 0, 0);
             if (shot.age > 100 || shot.velocity.lengthSquared() < 0.012) {

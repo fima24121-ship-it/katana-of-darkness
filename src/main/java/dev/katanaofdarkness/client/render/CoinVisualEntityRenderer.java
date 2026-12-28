@@ -43,8 +43,8 @@ public final class CoinVisualEntityRenderer extends EntityRenderer<CoinVisualEnt
 
         VertexConsumer vertices = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(TEXTURE));
         MatrixStack.Entry entry = matrices.peek();
-        Matrix4f position = entry.getModel();
-        Matrix3f normal = entry.getNormal();
+        Matrix4f position = entry.getPositionMatrix();
+        Matrix3f normal = entry.getNormalMatrix();
 
         // Front and reverse medallion faces. The transparent corners in the PNG make the
         // square quad read as a circular coin while preserving the original coin artwork.

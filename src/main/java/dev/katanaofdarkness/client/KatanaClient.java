@@ -3,6 +3,7 @@ package dev.katanaofdarkness.client;
 import dev.katanaofdarkness.KatanaOfDarkness;
 import dev.katanaofdarkness.network.KodNetwork;
 import dev.katanaofdarkness.client.render.CoinVisualEntityRenderer;
+import dev.katanaofdarkness.client.render.SlashVisualEntityRenderer;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -25,6 +26,7 @@ public final class KatanaClient implements ClientModInitializer {
     public void onInitializeClient() {
         WeaponAnimationController.register();
         EntityRendererRegistry.register(KatanaOfDarkness.COIN_VISUAL, CoinVisualEntityRenderer::new);
+        EntityRendererRegistry.register(KatanaOfDarkness.SLASH_VISUAL, SlashVisualEntityRenderer::new);
         dash = bind("key.kod.dash", GLFW.GLFW_KEY_V);
         shadow = bind("key.kod.shadow_run", GLFW.GLFW_KEY_Z);
         siphon = bind("key.kod.black_flame", GLFW.GLFW_KEY_G);

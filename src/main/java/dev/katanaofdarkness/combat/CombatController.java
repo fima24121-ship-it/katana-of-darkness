@@ -5,10 +5,12 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.particle.ParticleTypes;
+
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+import dev.katanaofdarkness.KatanaOfDarkness;
+import dev.katanaofdarkness.entity.SlashVisualEntity;
 import net.minecraft.entity.MovementType;
 import java.util.Map;
 import java.util.UUID;
@@ -126,7 +128,6 @@ public final class CombatController {
                 player.move(MovementType.SELF, step);
                 dash.distanceRemaining -= stepDistance;
                 VfxManager.dashWake(world, player.getPos().add(0, 0.8, 0));
-                world.spawnParticles(ParticleTypes.SWEEP_ATTACK, player.getX(), player.getY() + 0.8, player.getZ(), 3, 0.35, 0.25, 0.35, 0);
                 if (dash.distanceRemaining <= 0.0001 || player.horizontalCollision || player.verticalCollision) DASHES.remove(player.getUuid());
             }
 
