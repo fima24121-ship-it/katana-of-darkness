@@ -8,13 +8,13 @@ import net.minecraft.client.util.math.MatrixStack;
 
 /** Compact weapon HUD; rendered only while the katana is held. */
 public final class KodHud {
-    private static int[] cooldowns = new int[10];
+    private static int[] cooldowns = new int[11];
     private static boolean registered;
 
     private KodHud() {}
 
     public static void updateCooldowns(int[] values) {
-        if (values != null && values.length == 10) cooldowns = values.clone();
+        if (values != null && values.length == 11) cooldowns = values.clone();
     }
 
     public static void register() {
@@ -66,6 +66,8 @@ public final class KodHud {
                 ? "COIN CHARGE  " + (charge * 100 / maxCharge) + "%"
                 : "HOLD " + KatanaClient.getCoinKeyName() + " TO CHARGE";
         client.textRenderer.draw(matrices, status, barX, y + 136, 0xFFF0EDF8);
+        client.textRenderer.draw(matrices, "R " + cooldowns[10] + "/10",
+                x + width - 48, y + 136, 0xFFD8C9F0);
 
         int holeCharge = KatanaClient.getBlackHoleChargeTicks();
         int holeMax = Math.max(1, KatanaClient.getMaxBlackHoleChargeTicks());

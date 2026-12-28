@@ -43,7 +43,7 @@ public final class KatanaClient implements ClientModInitializer {
         precision = bind("key.kod.precision_coin", GLFW.GLFW_KEY_R);
 
         ClientPlayNetworking.registerGlobalReceiver(KodNetwork.HUD_STATE, (minecraft, handler, buffer, responseSender) -> {
-            int[] values = new int[10];
+            int[] values = new int[11];
             for (int i = 0; i < values.length; i++) values[i] = buffer.readVarInt();
             minecraft.execute(() -> KodHud.updateCooldowns(values));
         });

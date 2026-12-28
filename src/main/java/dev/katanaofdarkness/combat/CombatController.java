@@ -62,6 +62,7 @@ public final class CombatController {
                     writeCooldown(state, player, "hole", KodConfig.values.blackHoleCooldownTicks);
                     state.writeVarInt(CoinSystem.getCooldownRemaining(player));
                     state.writeVarInt(Math.max(KodConfig.values.coinCooldownTicks, KodConfig.values.precisionCooldownTicks));
+                    state.writeVarInt(CoinSystem.getPrecisionHits(player));
                     ServerPlayNetworking.send((net.minecraft.server.network.ServerPlayerEntity) player, KodNetwork.HUD_STATE, state);
                 }
             }

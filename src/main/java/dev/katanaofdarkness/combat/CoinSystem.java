@@ -49,7 +49,7 @@ public final class CoinSystem {
                 || (!player.getMainHandStack().isOf(KatanaOfDarkness.KATANA)
                 && !player.getOffHandStack().isOf(KatanaOfDarkness.KATANA))) return;
         long now = world.getTime();
-        Long chargeStarted = precision ? null : CHARGE_START.remove(player.getUuid());
+        Long chargeStarted = CHARGE_START.remove(player.getUuid());
         if (!precision && chargeStarted == null) return;
         int verifiedChargeTicks = precision ? 0 : (int) Math.max(0, Math.min(60, now - chargeStarted));
         long cooldown = precision ? KodConfig.values.precisionCooldownTicks : KodConfig.values.coinCooldownTicks;
@@ -114,6 +114,10 @@ public final class CoinSystem {
                 coins.remove();
             }
         }
+    }
+
+    public static int getPrecisionHits(PlayerEntity player) {
+        return PRECISION_HITS.getOrDefault(player.getUuid(), 0);
     }
 
     public static int getCooldownRemaining(PlayerEntity player) {
