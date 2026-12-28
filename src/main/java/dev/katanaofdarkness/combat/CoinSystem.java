@@ -25,13 +25,15 @@ public final class CoinSystem {
 
     public static void fire(PlayerEntity player, int chargeTicks, boolean precision) {
         if (!(player.getWorld() instanceof ServerWorld world)) return;
-        int coins = precision ? 1 : chargeTicks >= 45 ? 9 : chargeTicks >= 30 ? 6 : chargeTicks >= 15 ? 3 : 1;
-        double multiplier = precision ? 1.0 + Math.min(9, PRECISION_HITS.getOrDefault(player.getUuid(), 0)) * 0.22
+        int coins = precision ? 1 : chargeTicks >= 15 ? 9 : chargeTicks >= 10 ? 6 : chargeTicks >= 5 ? 3 : 1;
+        int precisionCount = PRECISION_HITS.getOrDefault(player.getUuid(), 0);
+        boolean precisionFinal = precision && precisionCount >= KodConfig.values.precisionSuccessfulHits - 1;
+        double multiplier = precision ? (precisionFinal ? 50.0 : 1.0 + Math.min(9, precisionCount) * 0.22)
                 : coins == 9 ? 50.0 : coins == 6 ? 10.0 : coins == 3 ? 3.0 : 1.0;
         if (precision) {
             long until = PRECISION_COOLDOWN.getOrDefault(player.getUuid(), 0L);
             if (world.getTime() < until) return;
-            PRECISION_COOLDOWN.put(player.getUuid(), world.getTime() + 10);
+            PRECISION_COOLDOWN.put(player.getUuid(), world.getTime() + KodConfig.values.precisionCooldownTicks);
         }
         Vec3d direction = player.getRotationVec(1.0F).normalize();
         Vec3d origin = player.getCameraPosVec(1.0F).add(direction.multiply(0.8));
@@ -39,7 +41,7 @@ public final class CoinSystem {
             Vec3d spread = new Vec3d((i - (coins - 1) / 2.0) * 0.025, 0, 0);
             Vec3d velocity = direction.add(spread).normalize().multiply(2.8 + chargeTicks * 0.012);
             SHOTS.add(new Shot(player.getUuid(), world, origin, velocity, KodConfig.values.coinDamage * multiplier,
-                    precision, coins == 9));
+                    precision, coins == 9 || precisionFinal));
         }
         world.spawnParticles(ParticleTypes.END_ROD, origin.x, origin.y, origin.z, coins * 3, 0.12, 0.12, 0.12, 0.025);
         player.addVelocity(-direction.x * (0.12 + coins * 0.035), -direction.y * 0.08, -direction.z * (0.12 + coins * 0.035));
@@ -53,15 +55,20 @@ public final class CoinSystem {
             if (shot.world != world) continue;
             shot.age++;
             Vec3d next = shot.position.add(shot.velocity);
-            Box hitBox = new Box(next.x - 0.32, next.y - 0.32, next.z - 0.32,
-                    next.x + 0.32, next.y + 0.32, next.z + 0.32);
+            double radius = shot.precision ? 0.48 : 0.32;
+            Box hitBox = new Box(next.x - radius, next.y - radius, next.z - radius,
+                    next.x + radius, next.y + radius, next.z + radius);
             PlayerEntity owner = world.getPlayerByUuid(shot.owner);
             LivingEntity hit = world.getEntitiesByClass(LivingEntity.class, hitBox,
                     e -> e.isAlive() && !e.getUuid().equals(shot.owner)).stream().findFirst().orElse(null);
             if (hit != null) {
                 hit.damage(owner == null ? net.minecraft.entity.damage.DamageSource.MAGIC
                         : net.minecraft.entity.damage.DamageSource.player(owner), (float) shot.damage);
-                if (shot.precision) PRECISION_HITS.merge(shot.owner, 1, (a,b) -> Math.min(10, a + 1));
+                if (shot.precision) {
+                    int count = PRECISION_HITS.getOrDefault(shot.owner, 0) + 1;
+                    if (count >= KodConfig.values.precisionSuccessfulHits) PRECISION_HITS.remove(shot.owner);
+                    else PRECISION_HITS.put(shot.owner, count);
+                }
                 impact(world, next, shot.railgun);
                 iterator.remove();
                 continue;
