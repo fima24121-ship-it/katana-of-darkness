@@ -1,6 +1,8 @@
 package dev.katanaofdarkness.combat;
 
 import dev.katanaofdarkness.config.KodConfig;
+import dev.katanaofdarkness.KatanaOfDarkness;
+import dev.katanaofdarkness.entity.ShadowCloneEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleTypes;
@@ -43,7 +45,9 @@ public final class ShadowRunSystem {
             if (input.lengthSquared() > 0.001) {
                 double speed = Math.max(0.05, (KodConfig.values.shadowRunSpeed - 1.0) * 0.25);
                 Vec3d movement = input.normalize().multiply(speed);
-                player.addVelocity(movement.x, 0, movement.z);
+                Vec3d current = player.getVelocity();
+                Vec3d blended = current.multiply(0.25).add(movement.multiply(0.75));
+                player.setVelocity(blended.x, current.y, blended.z);
                 player.velocityModified = true;
             }
             if (!player.isOnGround() && player.isSneaking()) {
@@ -56,7 +60,18 @@ public final class ShadowRunSystem {
             if (tick >= NEXT_PULSE.getOrDefault(player.getUuid(), tick + 10)) {
                 Vec3d side = new Vec3d(-look.z, 0, look.x).normalize();
                 java.util.Set<UUID> hit = new java.util.HashSet<>();
+                Vec3d horizontalForward = new Vec3d(-Math.sin(yaw), 0, Math.cos(yaw));
                 for (int clone = -1; clone <= 1; clone++) {
+                    Vec3d spawn = player.getPos().subtract(horizontalForward.multiply(1.0))
+                            .add(side.multiply(clone * 0.85)).add(0, 0.05, 0);
+                    ShadowCloneEntity afterimage = new ShadowCloneEntity(KatanaOfDarkness.SHADOW_CLONE, world);
+                    afterimage.refreshPositionAndAngles(spawn.x, spawn.y, spawn.z, player.getYaw(), 0.0F);
+                    afterimage.setNoGravity(true);
+                    afterimage.setLifetime(12);
+                    afterimage.setVelocity(horizontalForward.multiply(0.36)
+                            .add(side.multiply(clone * 0.015)));
+                    world.spawnEntity(afterimage);
+
                     Vec3d center = player.getPos().add(look.multiply(2.5)).add(side.multiply(clone * 1.15));
                     Box range = new Box(center, center).expand(1.35, 1.8, 1.35);
                     world.spawnParticles(ParticleTypes.SOUL, center.x, center.y + .8, center.z, 6, .2, .35, .2, .02);
