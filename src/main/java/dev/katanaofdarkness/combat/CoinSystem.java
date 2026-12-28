@@ -48,21 +48,27 @@ public final class CoinSystem {
         int verifiedChargeTicks = precision ? 0 : (int) Math.max(0, Math.min(60, now - chargeStarted));
         long cooldown = precision ? KodConfig.values.precisionCooldownTicks : KodConfig.values.coinCooldownTicks;
         if (now < FIRE_COOLDOWN.getOrDefault(player.getUuid(), 0L)) return;
-        int coins = precision ? 1 : verifiedChargeTicks >= 15 ? 9 : verifiedChargeTicks >= 10 ? 6 : verifiedChargeTicks >= 5 ? 3 : 1;
+        int coins = precision ? 1
+                : verifiedChargeTicks >= KodConfig.values.coinNineChargeTicks ? 9
+                : verifiedChargeTicks >= KodConfig.values.coinSixChargeTicks ? 6
+                : verifiedChargeTicks >= KodConfig.values.coinThreeChargeTicks ? 3 : 1;
         long active = SHOTS.stream().filter(s -> s.owner.equals(player.getUuid())).count();
-        coins = (int) Math.min(coins, Math.max(0, KodConfig.values.maxActiveCoins - active));
-        if (coins <= 0) return;
+        if (active + coins > Math.max(1, KodConfig.values.maxActiveCoins)) return;
         FIRE_COOLDOWN.put(player.getUuid(), now + cooldown);
         int precisionCount = PRECISION_HITS.getOrDefault(player.getUuid(), 0);
         boolean precisionFinal = precision && precisionCount >= KodConfig.values.precisionSuccessfulHits - 1;
-        double multiplier = precision ? (precisionFinal ? 50.0 : 1.0 + Math.min(9, precisionCount) * 0.22)
-                : coins == 9 ? 50.0 : coins == 6 ? 10.0 : coins == 3 ? 3.0 : 1.0;
+        double multiplier = precision
+                ? (precisionFinal ? KodConfig.values.precisionFinalMultiplier
+                : 1.0 + Math.min(9, precisionCount) * KodConfig.values.precisionProgressiveStep)
+                : coins == 9 ? KodConfig.values.coinNineMultiplier
+                : coins == 6 ? KodConfig.values.coinSixMultiplier
+                : coins == 3 ? KodConfig.values.coinThreeMultiplier : 1.0;
         SoundManager.cannon(player, coins);
         Vec3d direction = player.getRotationVec(1.0F).normalize();
         Vec3d origin = player.getCameraPosVec(1.0F).add(direction.multiply(0.8));
         for (int i = 0; i < coins; i++) {
-            Vec3d spread = new Vec3d((i - (coins - 1) / 2.0) * 0.025, 0, 0);
-            Vec3d velocity = direction.add(spread).normalize().multiply(2.8 + verifiedChargeTicks * 0.012);
+            Vec3d spread = new Vec3d((i - (coins - 1) / 2.0) * KodConfig.values.coinSpread, 0, 0);
+            Vec3d velocity = direction.add(spread).normalize().multiply(KodConfig.values.coinSpeed + verifiedChargeTicks * KodConfig.values.coinChargeSpeedBonus);
             Shot shot = new Shot(player.getUuid(), world, origin, velocity, KodConfig.values.coinDamage * multiplier,
                     precision, coins == 9 || precisionFinal);
             world.spawnEntity(shot.visual);
@@ -103,7 +109,7 @@ public final class CoinSystem {
             if (!world.getBlockState(block).isAir()) {
                 if (shot.railgun && KodConfig.values.allowTerrainDestruction && owner != null
                         && world.canPlayerModifyAt(owner, block)
-                        && world.getBlockState(block).getHardness(world, block) >= 0 && shot.blocksPenetrated < 5) {
+                        && world.getBlockState(block).getHardness(world, block) >= 0 && shot.blocksPenetrated < KodConfig.values.railgunTerrainPenetrationBlocks) {
                     world.breakBlock(block, true, owner);
                     shot.blocksPenetrated++;
                     shot.position = next;
