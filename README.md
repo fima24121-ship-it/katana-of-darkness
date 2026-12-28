@@ -1,33 +1,63 @@
 # KATANA OF DARKNESS
 
-A dark anime-inspired katana combat mod for **Minecraft 1.18.2 / Fabric**.
+Dark anime-inspired katana combat for **Minecraft 1.18.2 / Fabric**.
 
 ## Requirements
+
 - Minecraft 1.18.2
 - Fabric Loader 0.14.25 or newer
 - Fabric API for Minecraft 1.18.2
 - Java 17
 
 ## Controls
-| Key | Ability |
+
+| Input | Ability |
 |---|---|
 | Right-click with the katana | Three-stage melee combo |
-| V | Void dash in the look direction |
-| Z | Shadow Run (10 seconds) |
+| V | Void dash (up to 15 blocks, collision checked) |
+| Z | Shadow Run (10 seconds, aerial mobility and spectral attack pulses) |
 | G | Black Flame Life Siphon |
 | Hold X for 3.5 seconds | Black Hole Ultimate |
-| Hold F, then release | Charge coin cannon: 3 / 6 / 9 coins |
+| Hold F, then release | Charge cannon: 3 / 6 / 9 coins |
 | R | Precision coin; successful hits build toward a final railgun shot |
 
-## Build
-Windows: `gradlew.bat clean build --no-daemon`
+The cannon charge duration is measured by the server from a charge-start packet. The client cannot choose the 3/6/9-coin tier by sending an arbitrary tick count.
 
-Linux/macOS: `chmod +x ./gradlew && ./gradlew clean build --no-daemon`
+## Build
+
+Windows:
+```bat
+gradlew.bat clean build --no-daemon
+```
+
+Linux/macOS:
+```sh
+chmod +x ./gradlew
+./gradlew clean build --no-daemon
+```
 
 The distributable JAR is written to `build/libs/`.
 
 ## Configuration
-After first launch, edit `config/katana-of-darkness.json`. Values include melee damage/range, ability cooldowns, dash speed, siphon radius/damage, black-hole radius/damage and terrain-destruction toggle. Terrain destruction is disabled by default.
 
-## Implementation notes
-Combat decisions and projectile simulation run on the logical server. Client code is limited to key input and packet sending. The project is under active development; visual polish, final animation work, sounds and additional effects are still being expanded.
+After first launch, edit `config/katana-of-darkness.json`. Configuration includes:
+
+- Melee damage, range and cooldown
+- Dash speed and cooldown
+- Shadow Run duration, speed and cooldown
+- Siphon radius, damage, healing fraction, duration and cooldown
+- Black Hole radius, damage, duration, terrain radius and cooldown
+- Coin damage, active projectile limit, cannon cooldown and railgun impact values
+- Precision hit requirement and cooldown
+- Optional terrain destruction (disabled by default)
+
+## Technical notes
+
+- Damage, cooldowns, movement abilities, coin simulation and ultimate effects are processed on the logical server.
+- Client code handles key input, local weapon pose selection and packet transmission.
+- Cannon charge timing is verified by the server.
+- Projectiles are removed on collision or timeout.
+- Terrain destruction is opt-in and additionally checks the player's block-modification permission.
+- Particle effects are bounded and use vanilla particle assets; no external resource pack is required.
+
+This project is under active development. The current build is a functional implementation milestone; visual polish and in-game multiplayer verification are still ongoing.
