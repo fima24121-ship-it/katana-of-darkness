@@ -20,6 +20,10 @@ public final class KatanaOfDarkness implements ModInitializer {
             new Identifier(MOD_ID, "katana_of_darkness"),
             new DarknessKatanaItem(new FabricItemSettings().maxCount(1).group(ItemGroup.COMBAT)));
 
+    public static final Item DARK_COIN = Registry.register(Registry.ITEM,
+            new Identifier(MOD_ID, "dark_coin"),
+            new Item(new FabricItemSettings().maxCount(64).group(ItemGroup.COMBAT)));
+
     @Override public void onInitialize() {
         KodConfig.load();
         KodNetwork.registerServerReceivers();
