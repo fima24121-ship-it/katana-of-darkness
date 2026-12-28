@@ -48,8 +48,8 @@ public final class SlashVisualEntityRenderer extends EntityRenderer<SlashVisualE
         matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(tilt));
         VertexConsumer vertices = consumers.getBuffer(RenderLayer.getEntityTranslucent(TEXTURE));
         MatrixStack.Entry entry = matrices.peek();
-        Matrix4f position = entry.getModel();
-        Matrix3f normal = entry.getNormal();
+        Matrix4f position = entry.getPositionMatrix();
+        Matrix3f normal = entry.getNormalMatrix();
 
         drawRibbon(vertices, position, normal, light, outer + 0.20F, inner - 0.12F,
                 stage, 42, 18, 68, (int) (alpha * 0.70F), 0.055F);
