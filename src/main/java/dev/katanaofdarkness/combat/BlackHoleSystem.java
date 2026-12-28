@@ -28,8 +28,8 @@ public final class BlackHoleSystem {
             if (owner == null || owner.isRemoved()) return true;
             long elapsed = tick - s.start;
             Vec3d c = s.center;
-            if (elapsed < 20) {
-                Box freeze = new Box(c, c).expand(40);
+            if (elapsed < KodConfig.values.blackHoleFreezeTicks) {
+                Box freeze = new Box(c, c).expand(KodConfig.values.blackHoleFreezeRadius);
                 for (LivingEntity target : world.getEntitiesByClass(LivingEntity.class, freeze,
                         e -> e != owner && e.isAlive())) {
                     Vec3d locked = s.frozenPositions.computeIfAbsent(target.getUuid(), id -> target.getPos());
@@ -59,12 +59,13 @@ public final class BlackHoleSystem {
                 s.finished = true;
                 world.spawnParticles(ParticleTypes.FLASH, c.x, c.y, c.z, 1, 0, 0, 0, 0);
                 world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y, c.z, 5, 1.2, 1.2, 1.2, 0.02);
-                Box shock = new Box(c, c).expand(24);
+                Box shock = new Box(c, c).expand(KodConfig.values.blackHoleShockwaveRadius);
                 for (LivingEntity target : world.getEntitiesByClass(LivingEntity.class, shock,
                         e -> e != owner && e.isAlive())) {
                     Vec3d away = target.getPos().subtract(c).normalize();
                     target.addVelocity(away.x * 2.2, Math.max(0.8, away.y * 2.2), away.z * 2.2);
-                    target.damage(net.minecraft.entity.damage.DamageSource.MAGIC, 18.0F);
+                    target.damage(net.minecraft.entity.damage.DamageSource.MAGIC,
+                            (float) KodConfig.values.blackHoleShockwaveDamage);
                 }
                 consumeEligibleTerrain(world, owner, c);
                 VfxManager.finalLightning(world, c);
