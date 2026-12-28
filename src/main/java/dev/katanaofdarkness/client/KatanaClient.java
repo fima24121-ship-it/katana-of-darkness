@@ -59,7 +59,7 @@ public final class KatanaClient implements ClientModInitializer {
     private static KeyBinding bind(String translation, int key) { return KeyBindingHelper.registerKeyBinding(new KeyBinding(translation, InputUtil.Type.KEYSYM, key, "category.kod.controls")); }
     private static void send(int ability) { PacketByteBuf b = PacketByteBufs.create(); b.writeVarInt(ability); ClientPlayNetworking.send(KodNetwork.ABILITY, b); }
     private static void sendChargeStart() {
-        ClientPlayNetworking.send(KodNetwork.COIN_CHARGE, PacketByteBufs.empty());
+        ClientPlayNetworking.send(KodNetwork.COIN_CHARGE, PacketByteBufs.create());
     }
     private static void sendCoin(int charge, boolean precisionMode) {
         WeaponAnimationController.triggerFire();
