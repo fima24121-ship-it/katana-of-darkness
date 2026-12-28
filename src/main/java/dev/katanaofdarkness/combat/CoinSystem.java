@@ -1,7 +1,11 @@
 package dev.katanaofdarkness.combat;
 
+import dev.katanaofdarkness.KatanaOfDarkness;
 import dev.katanaofdarkness.config.KodConfig;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
@@ -44,8 +48,10 @@ public final class CoinSystem {
         for (int i = 0; i < coins; i++) {
             Vec3d spread = new Vec3d((i - (coins - 1) / 2.0) * 0.025, 0, 0);
             Vec3d velocity = direction.add(spread).normalize().multiply(2.8 + chargeTicks * 0.012);
-            SHOTS.add(new Shot(player.getUuid(), world, origin, velocity, KodConfig.values.coinDamage * multiplier,
-                    precision, coins == 9 || precisionFinal));
+            Shot shot = new Shot(player.getUuid(), world, origin, velocity, KodConfig.values.coinDamage * multiplier,
+                    precision, coins == 9 || precisionFinal);
+            world.spawnEntity(shot.visual);
+            SHOTS.add(shot);
         }
         world.spawnParticles(ParticleTypes.END_ROD, origin.x, origin.y, origin.z, coins * 3, 0.12, 0.12, 0.12, 0.025);
         player.addVelocity(-direction.x * (0.12 + coins * 0.035), -direction.y * 0.08, -direction.z * (0.12 + coins * 0.035));
@@ -74,6 +80,7 @@ public final class CoinSystem {
                     else PRECISION_HITS.put(shot.owner, count);
                 }
                 impact(world, next, shot);
+                shot.visual.remove(Entity.RemovalReason.DISCARDED);
                 iterator.remove();
                 continue;
             }
@@ -92,8 +99,9 @@ public final class CoinSystem {
                 continue;
             }
             shot.position = next;
+            shot.visual.setPosition(next.x, next.y, next.z);
             world.spawnParticles(ParticleTypes.END_ROD, next.x, next.y, next.z, 1, 0, 0, 0, 0);
-            if (shot.age > 70) iterator.remove();
+            if (shot.age > 70) { shot.visual.remove(Entity.RemovalReason.DISCARDED); iterator.remove(); }
         }
     }
 
@@ -114,9 +122,14 @@ public final class CoinSystem {
     private static final class Shot {
         final UUID owner; final ServerWorld world; final double damage; final boolean precision, railgun;
         Vec3d position, velocity; int age, blocksPenetrated;
+        final ItemEntity visual;
         Shot(UUID owner, ServerWorld world, Vec3d position, Vec3d velocity, double damage, boolean precision, boolean railgun) {
             this.owner=owner; this.world=world; this.position=position; this.velocity=velocity;
             this.damage=damage; this.precision=precision; this.railgun=railgun;
+            this.visual = new ItemEntity(world, position.x, position.y, position.z, new ItemStack(KatanaOfDarkness.DARK_COIN));
+            this.visual.setPickupDelay(32767);
+            this.visual.setNoGravity(true);
+            this.visual.setInvulnerable(true);
         }
     }
 }
