@@ -28,7 +28,7 @@ public final class SoundManager {
                 SoundCategory.PLAYERS, 1.0F, coins >= 9 ? 0.65F : 0.9F);
     }
     public static void coinRicochet(World world, Vec3d position) {
-        world.playSound(null, new BlockPos(position), SoundEvents.EXPERIENCE_ORB_PICKUP,
+        world.playSound(null, new BlockPos(position), SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP,
                 SoundCategory.PLAYERS, 0.65F, 1.65F);
     }
     public static void singularity(PlayerEntity player) {

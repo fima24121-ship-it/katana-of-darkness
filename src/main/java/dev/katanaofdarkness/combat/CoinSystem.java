@@ -116,28 +116,6 @@ public final class CoinSystem {
         }
     }
 
-    public static void cleanup(UUID ownerId) {
-        PRECISION_HITS.remove(ownerId);
-        FIRE_COOLDOWN.remove(ownerId);
-        CHARGE_START.remove(ownerId);
-        Iterator<Shot> shots = SHOTS.iterator();
-        while (shots.hasNext()) {
-            Shot shot = shots.next();
-            if (shot.owner.equals(ownerId)) {
-                shot.visual.remove(Entity.RemovalReason.DISCARDED);
-                shots.remove();
-            }
-        }
-        Iterator<SpecialCoin> coins = SPECIAL_COINS.iterator();
-        while (coins.hasNext()) {
-            SpecialCoin coin = coins.next();
-            if (coin.owner.equals(ownerId)) {
-                coin.visual.remove(Entity.RemovalReason.DISCARDED);
-                coins.remove();
-            }
-        }
-    }
-
     public static int getCooldownRemaining(PlayerEntity player) {
         if (!(player.getWorld() instanceof ServerWorld world)) return 0;
         long remaining = FIRE_COOLDOWN.getOrDefault(player.getUuid(), 0L) - world.getTime();
