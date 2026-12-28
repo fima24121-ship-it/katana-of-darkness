@@ -65,6 +65,7 @@ public final class CombatController {
         }
         player.addVelocity(look.x * 0.16, Math.max(-0.02, look.y * 0.10), look.z * 0.16);
         player.velocityModified = true;
+        SoundManager.slash(player, stage);
         world.spawnParticles(ParticleTypes.SWEEP_ATTACK, center.x, center.y, center.z, stage, 0.15, 0.12, 0.15, 0);
         world.spawnParticles(ParticleTypes.CRIT, center.x, center.y, center.z, stage * 5, 0.35, 0.25, 0.35, 0.04);
         world.spawnParticles(ParticleTypes.SMOKE, center.x, center.y, center.z, stage * 4, 0.35, 0.25, 0.35, 0.02);
@@ -76,6 +77,7 @@ public final class CombatController {
         player.setVelocity(direction);
         player.velocityModified = true;
         player.fallDistance = 0;
+        SoundManager.dash(player);
     }
 
     private static void shadowRun(PlayerEntity player) {
@@ -85,12 +87,14 @@ public final class CombatController {
 
     private static void siphon(PlayerEntity player) {
         if (cooling(player, "siphon", KodConfig.values.siphonCooldownTicks)) return;
-        SIPHON_END.put(player.getUuid(), tick + 100);
+        SIPHON_END.put(player.getUuid(), tick + KodConfig.values.siphonDurationTicks);
+        SoundManager.siphon(player);
     }
 
     private static void blackHole(PlayerEntity player) {
         if (cooling(player, "hole", KodConfig.values.blackHoleCooldownTicks)) return;
         BlackHoleSystem.start(player, tick);
+        SoundManager.singularity(player);
     }
 
     private static boolean cooling(PlayerEntity player, String ability, int duration) {
@@ -113,8 +117,9 @@ public final class CombatController {
                             entity -> entity != player && entity.isAlive())) {
                         float requested = (float) (KodConfig.values.siphonDamagePerSecond
                                 + target.getMaxHealth() * KodConfig.values.siphonMaxHealthFractionPerSecond);
-                        float dealt = Math.min(requested, target.getHealth());
-                        if (target.damage(DamageSource.MAGIC, dealt)) healed += dealt;
+                        float before = target.getHealth();
+                        target.damage(DamageSource.MAGIC, requested);
+                        healed += Math.max(0.0F, before - target.getHealth());
                     }
                     if (healed > 0) player.heal((float) Math.min(healed, 8.0));
                 }
