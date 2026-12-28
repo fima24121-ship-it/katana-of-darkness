@@ -3,6 +3,8 @@
   "key.kod.dash": "Void Dash",
   "key.kod.shadow_run": "Shadow Run",
   "key.kod.black_flame": "Black Flame Life Siphon",
-  "key.kod.black_hole": "Black Hole Ultimate",
+  "key.kod.black_hole": "Black Hole Ultimate (hold)",
+  "key.kod.coin_fire": "Charge Coin Cannon",
+  "key.kod.precision_coin": "Precision Coin",
   "category.kod.controls": "Katana of Darkness"
 }
