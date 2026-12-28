@@ -13,7 +13,9 @@ import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import org.lwjgl.glfw.GLFW;
 
 public final class KatanaClient implements ClientModInitializer {
-    private static KeyBinding dash, shadow, siphon, hole;
+    private static KeyBinding dash, shadow, siphon, hole, coin, precision;
+    private static int coinChargeTicks;
+    private static boolean coinWasHeld;
     private static int holeHoldTicks;
     private static boolean holeSent;
     @Override public void onInitializeClient() {
@@ -21,11 +23,22 @@ public final class KatanaClient implements ClientModInitializer {
         shadow = bind("key.kod.shadow_run", GLFW.GLFW_KEY_Z);
         siphon = bind("key.kod.black_flame", GLFW.GLFW_KEY_G);
         hole = bind("key.kod.black_hole", GLFW.GLFW_KEY_X);
+        coin = bind("key.kod.coin_fire", GLFW.GLFW_KEY_F);
+        precision = bind("key.kod.precision_coin", GLFW.GLFW_KEY_R);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null || client.getNetworkHandler() == null) return;
             if (dash.wasPressed()) send(1);
             if (shadow.wasPressed()) send(2);
             if (siphon.wasPressed()) send(3);
+            if (precision.wasPressed()) sendCoin(0, true);
+            if (coin.isPressed()) {
+                coinWasHeld = true;
+                coinChargeTicks = Math.min(60, coinChargeTicks + 1);
+            } else if (coinWasHeld) {
+                sendCoin(coinChargeTicks, false);
+                coinChargeTicks = 0;
+                coinWasHeld = false;
+            }
             if (hole.isPressed()) {
                 holeHoldTicks++;
                 if (holeHoldTicks >= 70 && !holeSent) { send(4); holeSent = true; }
@@ -38,4 +51,10 @@ public final class KatanaClient implements ClientModInitializer {
     }
     private static KeyBinding bind(String translation, int key) { return KeyBindingHelper.registerKeyBinding(new KeyBinding(translation, InputUtil.Type.KEYSYM, key, "category.kod.controls")); }
     private static void send(int ability) { PacketByteBuf b = PacketByteBufs.create(); b.writeVarInt(ability); ClientPlayNetworking.send(KodNetwork.ABILITY, b); }
+    private static void sendCoin(int charge, boolean precisionMode) {
+        PacketByteBuf b = PacketByteBufs.create();
+        b.writeVarInt(charge);
+        b.writeBoolean(precisionMode);
+        ClientPlayNetworking.send(KodNetwork.COIN_FIRE, b);
+    }
 }
