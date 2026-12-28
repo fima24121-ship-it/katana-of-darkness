@@ -26,8 +26,11 @@ public final class WeaponAnimationController {
 
     public static void tick(MinecraftClient client) {
         if (client.player == null) return;
-        ItemStack held = client.player.getMainHandStack();
-        if (!held.isOf(KatanaOfDarkness.KATANA)) {
+        ItemStack mainHand = client.player.getMainHandStack();
+        ItemStack offHand = client.player.getOffHandStack();
+        boolean mainKatana = mainHand.isOf(KatanaOfDarkness.KATANA);
+        boolean offKatana = offHand.isOf(KatanaOfDarkness.KATANA);
+        if (!mainKatana && !offKatana) {
             state = State.IDLE;
             return;
         }
@@ -51,6 +54,7 @@ public final class WeaponAnimationController {
             case FIRE -> 0.75F;
             case RECOIL, RECOVERY -> 1.0F;
         };
-        held.getOrCreateNbt().putFloat("kod_anim", pose);
+        if (mainKatana) mainHand.getOrCreateNbt().putFloat("kod_anim", pose);
+        if (offKatana) offHand.getOrCreateNbt().putFloat("kod_anim", pose);
     }
 }
