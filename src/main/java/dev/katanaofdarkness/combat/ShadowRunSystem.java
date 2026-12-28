@@ -1,5 +1,6 @@
 package dev.katanaofdarkness.combat;
 
+import dev.katanaofdarkness.config.KodConfig;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleTypes;
@@ -37,7 +38,7 @@ public final class ShadowRunSystem {
             }
             if (player.isSprinting()) {
                 Vec3d v = player.getVelocity();
-                double speed = 0.18;
+                double speed = Math.max(0.05, (KodConfig.values.shadowRunSpeed - 1.0) * 0.25);
                 player.addVelocity(look.x * speed, Math.max(-0.02, look.y * speed), look.z * speed);
                 player.velocityModified = true;
             }
