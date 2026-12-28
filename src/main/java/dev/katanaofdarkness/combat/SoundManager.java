@@ -11,8 +11,10 @@ import net.minecraft.util.math.Vec3d;
 public final class SoundManager {
     private SoundManager() {}
     public static void slash(PlayerEntity player, int stage) {
-        player.getWorld().playSound(null, player.getBlockPos(), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP,
-                SoundCategory.PLAYERS, 0.9F, 0.75F + stage * 0.18F);
+        net.minecraft.sound.SoundEvent sound = stage == 1 ? SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP
+                : (stage == 2 ? SoundEvents.ENTITY_PLAYER_ATTACK_STRONG : SoundEvents.ENTITY_PLAYER_ATTACK_CRIT);
+        player.getWorld().playSound(null, player.getBlockPos(), sound,
+                SoundCategory.PLAYERS, stage == 3 ? 1.0F : 0.85F, 0.82F + stage * 0.13F);
     }
     public static void dash(PlayerEntity player) {
         player.getWorld().playSound(null, player.getBlockPos(), SoundEvents.ENTITY_ENDER_DRAGON_FLAP,
