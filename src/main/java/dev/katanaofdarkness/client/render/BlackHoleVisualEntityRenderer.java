@@ -35,12 +35,36 @@ public final class BlackHoleVisualEntityRenderer extends EntityRenderer<BlackHol
         int vfxLight = 0xF000F0;
         float age = entity.getVisualAge() + tickDelta;
         float life = entity.getLifetime();
-        float grow = Math.min(1.0F, age / 18.0F);
+        float chargeTicks = entity.getChargeTicks();
         float fade = Math.min(1.0F, Math.max(0.0F, (life - age) / 18.0F));
-        float pulse = 1.0F + (float) Math.sin(age * 0.13F) * 0.035F;
 
         matrices.push();
-        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(age * 1.8F));
+        matrices.translate(0.0, 5.0, 0.0);
+        if (age < chargeTicks) {
+            float progress = Math.max(0.0F, Math.min(1.0F, age / Math.max(1.0F, chargeTicks)));
+            VertexConsumer chargeOut = consumers.getBuffer(RenderLayer.getEntityTranslucent(TEXTURE));
+            for (int orb = 0; orb < 5; orb++) {
+                float angle = orb * (float) (Math.PI * 2.0 / 5.0) + age * 0.075F;
+                float orbit = 2.6F * (1.0F - progress) + 0.18F;
+                float rise = -4.7F + progress * 4.7F + (float) Math.sin(age * 0.18F + orb) * 0.18F;
+                matrices.push();
+                matrices.translate(Math.cos(angle) * orbit, rise, Math.sin(angle) * orbit);
+                drawSphere(chargeOut, matrices.peek().getPositionMatrix(), matrices.peek().getNormalMatrix(),
+                        0xF000F0, 0.28F, 8, 12);
+                drawRing(chargeOut, matrices.peek().getPositionMatrix(), matrices.peek().getNormalMatrix(),
+                        0xF000F0, 0.39F, 0.045F, 230, 235, 250, (int) (220 * fade),
+                        0.0F, age * 0.09F + orb);
+                matrices.pop();
+            }
+            matrices.pop();
+            super.render(entity, yaw, tickDelta, matrices, consumers, light);
+            return;
+        }
+
+        float activeAge = age - chargeTicks;
+        float grow = Math.min(1.0F, activeAge / 18.0F);
+        float pulse = 1.0F + (float) Math.sin(activeAge * 0.13F) * 0.035F;
+        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(activeAge * 1.8F));
         matrices.scale(grow * pulse, grow * pulse, grow * pulse);
 
         VertexConsumer out = consumers.getBuffer(RenderLayer.getEntityTranslucent(TEXTURE));

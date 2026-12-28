@@ -27,7 +27,8 @@ public final class BlackHoleSystem {
         ServerWorld world = (ServerWorld) player.getWorld();
         Vec3d center = player.getPos().add(0, 10, 0);
         BlackHoleVisualEntity visual = new BlackHoleVisualEntity(KatanaOfDarkness.BLACK_HOLE_VISUAL, world);
-        visual.refreshPositionAndAngles(center.x, center.y, center.z, 0.0F, 0.0F);
+        visual.refreshPositionAndAngles(center.x, center.y - 5.0, center.z, 0.0F, 0.0F);
+        visual.setChargeTicks(KodConfig.values.blackHoleFreezeTicks);
         visual.setLifetime(KodConfig.values.blackHoleFreezeTicks
                 + KodConfig.values.blackHoleDurationTicks + 15);
         world.spawnEntity(visual);

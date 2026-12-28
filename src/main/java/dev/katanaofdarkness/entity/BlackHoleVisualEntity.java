@@ -14,6 +14,8 @@ import net.minecraft.world.World;
 public final class BlackHoleVisualEntity extends Entity {
     private static final TrackedData<Integer> LIFETIME =
             DataTracker.registerData(BlackHoleVisualEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final TrackedData<Integer> CHARGE_TICKS =
+            DataTracker.registerData(BlackHoleVisualEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private int visualAge;
 
     public BlackHoleVisualEntity(EntityType<? extends BlackHoleVisualEntity> type, World world) {
@@ -23,6 +25,7 @@ public final class BlackHoleVisualEntity extends Entity {
     @Override
     protected void initDataTracker() {
         dataTracker.startTracking(LIFETIME, 220);
+        dataTracker.startTracking(CHARGE_TICKS, 40);
     }
 
     public void setLifetime(int ticks) {
@@ -32,6 +35,9 @@ public final class BlackHoleVisualEntity extends Entity {
     public int getLifetime() {
         return dataTracker.get(LIFETIME);
     }
+
+    public void setChargeTicks(int ticks) { dataTracker.set(CHARGE_TICKS, Math.max(0, Math.min(120, ticks))); }
+    public int getChargeTicks() { return dataTracker.get(CHARGE_TICKS); }
 
     public int getVisualAge() {
         return visualAge;
@@ -47,11 +53,13 @@ public final class BlackHoleVisualEntity extends Entity {
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
         setLifetime(nbt.getInt("Lifetime"));
+        setChargeTicks(nbt.getInt("ChargeTicks"));
     }
 
     @Override
     protected void writeCustomDataToNbt(NbtCompound nbt) {
         nbt.putInt("Lifetime", getLifetime());
+        nbt.putInt("ChargeTicks", getChargeTicks());
     }
 
     @Override

@@ -48,7 +48,7 @@ public final class KatanaOfDarkness implements ModInitializer {
     public static final EntityType<BlackHoleVisualEntity> BLACK_HOLE_VISUAL = Registry.register(Registry.ENTITY_TYPE,
             new Identifier(MOD_ID, "black_hole_visual"),
             EntityType.Builder.create(BlackHoleVisualEntity::new, SpawnGroup.MISC)
-                    .setDimensions(6.5F, 6.5F).maxTrackingRange(80).trackingTickInterval(1)
+                    .setDimensions(7.5F, 12.0F).maxTrackingRange(80).trackingTickInterval(1)
                     .disableSaving().build("black_hole_visual"));
 
     public static final EntityType<ShadowCloneEntity> SHADOW_CLONE = Registry.register(Registry.ENTITY_TYPE,
