@@ -15,6 +15,16 @@ for model_path in models:
     except Exception as exc:
         errors.append(f"{model_path}: invalid JSON ({exc})")
         continue
+    if model_path.name == "katana_of_darkness.json":
+        blade = next((element for element in model.get("elements", [])
+                      if element.get("name") == "dark blade core"), None)
+        if blade is None or blade["to"][1] - blade["from"][1] < 20:
+            errors.append(f"{model_path}: katana blade geometry is too short or missing")
+        display = model.get("display", {})
+        for hand_pose in ("firstperson_righthand", "firstperson_lefthand",
+                          "thirdperson_righthand", "thirdperson_lefthand"):
+            if hand_pose not in display:
+                errors.append(f"{model_path}: missing {hand_pose} display transform")
     for key, value in model.get("textures", {}).items():
         if not isinstance(value, str) or value.startswith("#"):
             continue
@@ -84,12 +94,12 @@ if jars:
             if missing_classes:
                 errors.append(f"{jar_path.name}: missing custom entity/render classes: {missing_classes}")
             if not missing and not missing_classes:
-                print(f"Verified {jar_path.name}: models, five PNG textures, and ten custom entity/render classes are packaged.")
+                print(f"Verified {jar_path.name}: models, five PNG textures, and fourteen custom entity/render classes are packaged.")
             if any(name.endswith(".java") for name in names):
                 errors.append(f"{jar_path.name}: source files unexpectedly present in runtime JAR")
     except zipfile.BadZipFile:
         errors.append(f"{jar_path}: invalid ZIP/JAR archive")
 
 if errors:
-    print("\\n".join(errors))
+    print("\n".join(errors))
     raise SystemExit(1)
