@@ -79,7 +79,17 @@ def cylinder_between(name, a, b, r1, r2, material, vertices=12):
     return o
 
 def join_export(objects, name):
+    # Convert text/curve details into mesh geometry before combining.
     bpy.ops.object.select_all(action='DESELECT')
+    for o in objects:o.select_set(True)
+    bpy.context.view_layer.objects.active=objects[0]
+    for o in list(objects):
+        if o.type != 'MESH':
+            bpy.ops.object.select_all(action='DESELECT')
+            o.select_set(True); bpy.context.view_layer.objects.active=o
+            bpy.ops.object.convert(target='MESH')
+    bpy.ops.object.select_all(action='DESELECT')
+    objects=[o for o in objects if o.name in bpy.context.scene.objects]
     for o in objects:o.select_set(True)
     bpy.context.view_layer.objects.active=objects[0]
     bpy.ops.object.join()
