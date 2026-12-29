@@ -237,7 +237,7 @@ local function buildWorld()
 
     makePart(world, "MainIsland", Vector3.new(190, 4, 150), Vector3.new(0, -2, 0), Color3.fromRGB(80, 190, 105), Enum.Material.Grass)
     makePart(world, "Path", Vector3.new(22, 0.3, 145), Vector3.new(0, 0.15, 0), Color3.fromRGB(245, 205, 135), Enum.Material.Sand)
-    local islandTop = makePart(world, "IslandTopGrass", Vector3.new(184, 0.45, 144), Vector3.new(0, 0.12, 0), Color3.fromRGB(92, 194, 104), Enum.Material.Grass)
+    local islandTop = makePart(world, "IslandTopGrass", Vector3.new(184, 0.2, 144), Vector3.new(0, -0.12, 0), Color3.fromRGB(92, 194, 104), Enum.Material.Grass)
     islandTop.CanCollide = true
     makePart(world, "PathEdgeLeft", Vector3.new(1.1, 0.18, 140), Vector3.new(-11.8, 0.38, 0), Color3.fromRGB(255, 226, 160), Enum.Material.Sand)
     makePart(world, "PathEdgeRight", Vector3.new(1.1, 0.18, 140), Vector3.new(11.8, 0.38, 0), Color3.fromRGB(255, 226, 160), Enum.Material.Sand)
