@@ -10,7 +10,11 @@
         "EnvironmentDiffuseScale": 0.45,
         "EnvironmentSpecularScale": 0.65,
         "GlobalShadows": true,
-        "OutdoorAmbient": [0.55, 0.62, 0.78]
+        "OutdoorAmbient": [
+          0.55,
+          0.62,
+          0.78
+        ]
       }
     },
     "ReplicatedStorage": {
@@ -25,6 +29,9 @@
       "StarterPlayerScripts": {
         "$path": "src/StarterPlayer/StarterPlayerScripts"
       }
+    },
+    "Workspace": {
+      "$path": "src/Workspace"
     }
   }
 }
