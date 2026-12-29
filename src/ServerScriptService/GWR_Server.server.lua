@@ -26,6 +26,7 @@ local BuySeeds = remote("BuySeeds")
 local playerData = {}
 local playerPlots = {}
 local plotsFolder
+local missingAssetWarnings = {}
 
 local function makePart(parent, name, size, position, color, material)
     local p = Instance.new("Part")
@@ -51,7 +52,10 @@ end
 local function placeArtAsset(name, parent, targetCFrame, scale, canCollide)
     local template = getArtAsset(name)
     if not template then
-        warn("[GWR] Missing custom mesh asset: ServerStorage/GWR_Assets/" .. name)
+        if not missingAssetWarnings[name] then
+            missingAssetWarnings[name] = true
+            warn("[GWR] Missing custom mesh asset: ServerStorage/GWR_Assets/" .. name)
+        end
         return nil
     end
     local clone = template:Clone()
