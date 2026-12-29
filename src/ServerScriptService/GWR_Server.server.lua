@@ -70,13 +70,15 @@ local function setupLighting()
 end
 
 local function createPlant(box, plantedAt)
+    local previous = box:FindFirstChild("PlantVisual")
+    if previous then previous:Destroy() end
     local plant = Instance.new("Folder")
     plant.Name = "PlantVisual"
     plant.Parent = box
 
     local elapsed = math.max(0, os.time() - plantedAt)
     local stage = math.clamp(math.floor(elapsed / (Config.GROW_TIME / 3)) + 1, 1, 4)
-    local baseY = box.Position.Y + 1.05
+    local baseY = box.Position.Y + 0.68
     local height = 0.65 + stage * 0.42
 
     local mound = makePart(plant, "FreshSoil", Vector3.new(1.35, 0.22, 1.35), Vector3.new(box.Position.X, baseY, box.Position.Z), Color3.fromRGB(105, 72, 43), Enum.Material.Ground)
