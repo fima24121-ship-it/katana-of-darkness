@@ -192,7 +192,7 @@ local function updateBoxPrompt(box, data)
     end)
 end
 
-local function addLowPolyNature(parent, center, radius, seed)
+local function addAuthoredNature(parent, center, radius, seed)
     -- Authored Blender tree meshes replace the previous Roblox Part-based tree kit.
     local rng = Random.new(seed)
     local variants = {"GWR_Tree_Variant_1", "GWR_Tree_Variant_2", "GWR_Tree_Variant_3"}
@@ -299,7 +299,7 @@ local function buildWorld()
     makePart(world, "Path", Vector3.new(22, 0.3, 145), Vector3.new(0, 0.15, 0), Color3.fromRGB(245, 205, 135), Enum.Material.Sand)
     makePart(world, "PathEdgeLeft", Vector3.new(1.1, 0.18, 140), Vector3.new(-11.8, 0.38, 0), Color3.fromRGB(255, 226, 160), Enum.Material.Sand)
     makePart(world, "PathEdgeRight", Vector3.new(1.1, 0.18, 140), Vector3.new(11.8, 0.38, 0), Color3.fromRGB(255, 226, 160), Enum.Material.Sand)
-    addLowPolyNature(world, Vector3.new(0, 0, 0), 88, 2417)
+    addAuthoredNature(world, Vector3.new(0, 0, 0), 88, 2417)
     createCloudLayer(world)
     for i = 1, 10 do
         local z = -62 + i * 13
