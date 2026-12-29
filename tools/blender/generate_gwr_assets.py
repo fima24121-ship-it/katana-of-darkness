@@ -178,6 +178,11 @@ for ri in range(len(rings)-1):
         a=a0+j; an=a0+(j+1)%segments; b=b0+j; bn=b0+(j+1)%segments
         if (j+ri)%2: faces.extend([(a,b,an),(an,b,bn)])
         else: faces.extend([(a,b,bn),(a,bn,an)])
+bottom_index=len(verts)
+verts.append((0,-2.15,0))
+last_ring=1+(len(rings)-1)*segments
+for j in range(segments):
+    faces.append((last_ring+j,bottom_index,last_ring+(j+1)%segments))
 hill=mesh_obj("Hill_Sculpted_LowPoly",verts,faces,grass_hi,False)
 hill.data.materials.append(rock)
 for poly in hill.data.polygons:
@@ -259,14 +264,14 @@ for x in [-w/2-.025,w/2+.025]:
         bevel_box("Handle folded edge",(x*1.012,y,0),(.07,.12,1.05),cardboard_light,.035)
 bevel_box("Front label panel",(0,1.34,-d/2-.095),(1.65,.72,.035),cardboard_light,.045)
 bevel_box("Label print",(0,1.34,-d/2-.12),(1.38,.48,.025),ink,.025)
-bevel_box("Soil volume",(0,1.03,0),(w-.48,.26,d-.48),earth,.12)
+bevel_box("Soil volume",(0,1.86,0),(w-.48,.26,d-.48),earth,.12)
 for i in range(38):
     a=random.uniform(0,2*pi); r=random.uniform(.18,1.55)
     px=math.cos(a)*r; pz=math.sin(a)*r
-    uv_sphere("Soil granule",(px,1.19+random.uniform(0,.035),pz),(random.uniform(.045,.11),.035,random.uniform(.045,.11)),rock)
+    uv_sphere("Soil granule",(px,2.02+random.uniform(0,.035),pz),(random.uniform(.045,.11),.035,random.uniform(.045,.11)),rock)
 for i in range(16):
     x=random.uniform(-1.65,1.65); z=random.uniform(-1.5,1.5)
-    cylinder_between("Soil fibre",(x,1.19,z),(x+.07,1.22,z+.04),.018,.008,cardboard_light,5)
+    cylinder_between("Soil fibre",(x,2.02,z),(x+.07,2.05,z+.04),.018,.008,cardboard_light,5)
 planter_parts=list(bpy.context.scene.objects)[start:]
 join_export(planter_parts,"GWR_Planter_Box")
 
