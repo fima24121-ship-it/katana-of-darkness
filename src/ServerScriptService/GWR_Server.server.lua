@@ -196,16 +196,34 @@ local function addAuthoredNature(parent, center, radius, seed)
     -- Authored Blender tree meshes replace the previous Roblox Part-based tree kit.
     local rng = Random.new(seed)
     local variants = {"GWR_Tree_Variant_1", "GWR_Tree_Variant_2", "GWR_Tree_Variant_3"}
-    for i = 1, 22 do
-        local angle = (i / 22) * math.pi * 2 + rng:NextNumber(-0.12, 0.12)
-        local distance = rng:NextNumber(radius * 0.62, radius * 0.91)
+    local placed = 0
+    for i = 1, 48 do
+        if placed >= 22 then break end
+        local angle = (i / 48) * math.pi * 2 + rng:NextNumber(-0.035, 0.035)
+        local distance = rng:NextNumber(radius * 0.76, radius * 0.9)
         local x = center.X + math.cos(angle) * distance
         local z = center.Z + math.sin(angle) * distance
-        local variant = variants[(i - 1) % #variants + 1]
-        local scale = rng:NextNumber(0.78, 1.18)
-        placeArtAsset(variant, parent,
-            CFrame.new(x, 0, z) * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0), scale, true)
+
+        -- Keep trees away from the six playable garage footprints.
+        local clearOfPlots = true
+        for plotIndex = 1, Config.PLOT_COUNT do
+            local plotX = ((plotIndex - 1) % 3 - 1) * 58
+            local plotZ = (math.floor((plotIndex - 1) / 3) - 0.5) * 62
+            if (x - plotX) ^ 2 + (z - plotZ) ^ 2 < 27 ^ 2 then
+                clearOfPlots = false
+                break
+            end
+        end
+
+        if clearOfPlots then
+            placed += 1
+            local variant = variants[(placed - 1) % #variants + 1]
+            local scale = rng:NextNumber(0.78, 1.18)
+            placeArtAsset(variant, parent,
+                CFrame.new(x, 0, z) * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0), scale, true)
+        end
     end
+
     -- A pair of separate sculpted hill meshes adds real height variation beyond the island rim.
     placeArtAsset("GWR_Hill_Sculpted", parent, CFrame.new(-5, 0, -57), 0.72, true)
     placeArtAsset("GWR_Hill_Sculpted", parent, CFrame.new(5, 0, 57) * CFrame.Angles(0, math.rad(165), 0), 0.72, true)
