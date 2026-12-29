@@ -206,6 +206,9 @@ local function addLowPolyNature(parent, center, radius, seed)
         placeArtAsset(variant, parent,
             CFrame.new(x, 0, z) * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0), scale, true)
     end
+    -- A pair of separate sculpted hill meshes adds real height variation beyond the island rim.
+    placeArtAsset("GWR_Hill_Sculpted", parent, CFrame.new(-5, 0, -57), 0.72, true)
+    placeArtAsset("GWR_Hill_Sculpted", parent, CFrame.new(5, 0, 57) * CFrame.Angles(0, math.rad(165), 0), 0.72, true)
 end
 
 local function createCloudLayer(parent)
@@ -320,7 +323,7 @@ local function buildWorld()
         -- Authored Blender garage mesh. Only the flat gameplay floor remains a simple Part.
         makePart(plot, "PlotFloor", Vector3.new(42, 1, 34), Vector3.new(x, 0.5, z), Color3.fromRGB(215, 225, 235), Enum.Material.Concrete)
         local garageModel = placeArtAsset("GWR_Garage_Studio", plot,
-            CFrame.new(x, 0.5, z) * CFrame.Angles(0, math.rad(180), 0), 3.45, true)
+            CFrame.new(x, 1.0, z) * CFrame.Angles(0, math.rad(180), 0), 3.45, true)
         if garageModel then garageModel.Name = "GarageMesh" end
 
         local boxes = {}
