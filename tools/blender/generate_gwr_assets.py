@@ -137,7 +137,7 @@ def join_export(objects, name):
     return ob
 
 # ORGANIC ISLAND: dense sculpted terrain mesh, not a flat slab.
-verts=[]; faces=[]; nx=nz=55
+verts=[]; faces=[]; nx=nz=28
 for iz in range(nz):
     z=-15+30*iz/(nz-1)
     for ix in range(nx):
@@ -148,10 +148,11 @@ for iz in range(nz):
         verts.append((x,y,z))
 for iz in range(nz-1):
     for ix in range(nx-1):
-        a=iz*nx+ix; faces.append((a,a+1,a+1+nx,a+nx))
-island=mesh_obj("Island_Terrain_Sculpted",verts,faces,grass,True)
+        a=iz*nx+ix
+        if (ix+iz)%2: faces.extend([(a,a+1,a+nx),(a+1,a+1+nx,a+nx)])
+        else: faces.extend([(a,a+1,a+1+nx),(a,a+1+nx,a+nx)])
+island=mesh_obj("Island_Terrain_Sculpted_LowPoly",verts,faces,grass,False)
 solid=island.modifiers.new("Natural earth depth","SOLIDIFY"); solid.thickness=3.4
-sub=island.modifiers.new("Soft terrain","SUBSURF"); sub.levels=1
 # rocky irregular underside
 for i in range(18):
     ang=2*pi*i/18; x=17*cos(ang); z=13*sin(ang)
