@@ -288,7 +288,7 @@ for k in range(7):
     uv_sphere("Petal",(0.30*cos(a),2.12+.04*sin(a),.30*sin(a)),(.28,.13,.18),flower)
 uv_sphere("Flower heart",(0,2.18,0),(.16,.16,.16),petal)
 
-plant_parts=list(bpy.context.scene.objects)[start:]plant_parts=list(bpy.context.scene.objects)[start:]
+plant_parts=list(bpy.context.scene.objects)[start:]
 join_export(plant_parts,"GWR_Flower_Plant")
 
 # Save a native editable Blender project with all source collections.
