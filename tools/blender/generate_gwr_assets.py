@@ -10,7 +10,10 @@ from mathutils import Vector
 from math import sin, cos, pi
 random.seed(2412)
 
-OUT = os.path.join(os.path.dirname(bpy.data.filepath) or os.getcwd(), "GWR_Exports")
+_script_text = next((t for t in bpy.data.texts if t.name.endswith("generate_gwr_assets.py")), None)
+_script_dir = os.path.dirname(_script_text.filepath) if _script_text and _script_text.filepath else ""
+_project_dir = os.path.dirname(bpy.data.filepath) if bpy.data.filepath else ""
+OUT = os.path.join(_script_dir or _project_dir or os.getcwd(), "GWR_Exports")
 os.makedirs(OUT, exist_ok=True)
 
 # Clean scene
