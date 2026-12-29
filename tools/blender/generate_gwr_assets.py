@@ -135,8 +135,9 @@ for iz in range(nz):
     z=-15+30*iz/(nz-1)
     for ix in range(nx):
         x=-19+38*ix/(nx-1); r=math.sqrt((x/19)**2+(z/15)**2)
-        edge=max(0,1-r)
-        y=-1.8 + 4.2*(edge**.62) + .28*sin(x*.42)*cos(z*.31)+.16*sin(z*.8+x*.2)
+        t=max(0,min(1,(r-.62)/.38))
+        smooth=t*t*(3-2*t)
+        y=.15 - 3.6*smooth + .07*sin(x*.42)*cos(z*.31)*(1-smooth)+.04*sin(z*.8+x*.2)*(1-smooth)
         verts.append((x,y,z))
 for iz in range(nz-1):
     for ix in range(nx-1):
@@ -148,11 +149,26 @@ sub=island.modifiers.new("Soft terrain","SUBSURF"); sub.levels=1
 for i in range(18):
     ang=2*pi*i/18; x=17*cos(ang); z=13*sin(ang)
     ob=uv_sphere("Rock outcrop",(x,-1.7,z),(2.2,1.3,2.4),rock,16,10)
-# smaller hill mounds around edges
-for x,z,s in [(-13,-7,1.8),(13,7,2.0),(-14,8,1.5),(14,-8,1.7),(0,12,1.4)]:
-    uv_sphere("Soft grassy knoll",(x,1.3,z),(s*1.7,s*.8,s*1.3),grass_hi,24,14)
 island_parts=[o for o in bpy.context.scene.objects if o.type=='MESH']
 join_export(island_parts,"GWR_Island_Terrain")
+
+# Separate sculpted hill mesh for placement away from player plots.
+verts=[]; faces=[]; hn=40
+for iz in range(hn+1):
+    z=-1+2*iz/hn
+    for ix in range(hn+1):
+        x=-1+2*ix/hn
+        r=math.sqrt(x*x+z*z)
+        edge=max(0,1-r)
+        y=5.8*(edge**1.25)*(0.94+0.035*sin(x*11+z*4)+0.025*cos(z*13-x*3))
+        verts.append((x*14,y,z*12))
+for iz in range(hn):
+    for ix in range(hn):
+        a=iz*(hn+1)+ix
+        faces.append((a,a+1,a+hn+2,a+hn+1))
+hill=mesh_obj("Hill_Sculpted",verts,faces,grass_hi,True)
+solid=hill.modifiers.new("Hill earth depth","SOLIDIFY"); solid.thickness=2.2
+join_export([hill],"GWR_Hill_Sculpted")
 
 # TREE VARIANTS: tapered curved trunk, branching limbs and layered organic crowns.
 def make_tree(idx, variant=0):
