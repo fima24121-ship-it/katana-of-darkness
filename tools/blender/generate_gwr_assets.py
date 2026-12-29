@@ -94,10 +94,32 @@ def join_export(objects, name):
     bpy.context.view_layer.objects.active=objects[0]
     bpy.ops.object.join()
     ob=objects[0]; ob.name=name
-    # Apply modifiers and triangulate only at export time.
+    # Apply modifiers and create a real UV texture atlas from the procedural materials.
     bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
     bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active=ob
-    bpy.ops.export_scene.fbx(filepath=os.path.join(OUT,name+".fbx"),use_selection=True,apply_scale_options='FBX_SCALE_ALL',add_leaf_bones=False)
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(island_margin=.012); bpy.ops.object.mode_set(mode='OBJECT')
+    atlas=bpy.data.images.new(name+"_BaseColor",width=2048,height=2048,alpha=True)
+    atlas.filepath_raw=os.path.join(OUT,name+"_BaseColor.png"); atlas.file_format='PNG'
+    for m in ob.data.materials:
+        if not m or not m.use_nodes: continue
+        nodes=m.node_tree.nodes; bs=nodes.get("Principled BSDF")
+        tex=nodes.new("ShaderNodeTexImage"); tex.image=atlas; nodes.active=tex
+    scene=bpy.context.scene
+    scene.render.engine='CYCLES'
+    scene.cycles.samples=16
+    scene.render.bake.margin=12
+    scene.render.bake.use_pass_color=True
+    scene.render.bake.use_pass_direct=False
+    scene.render.bake.use_pass_indirect=False
+    bpy.ops.object.bake(type='DIFFUSE')
+    atlas.save()
+    for m in ob.data.materials:
+        if not m or not m.use_nodes: continue
+        nodes=m.node_tree.nodes; bs=nodes.get("Principled BSDF")
+        tex=next((n for n in nodes if n.type=='TEX_IMAGE' and n.image==atlas),None)
+        if tex and bs: m.node_tree.links.new(tex.outputs['Color'],bs.inputs['Base Color'])
+    bpy.ops.export_scene.fbx(filepath=os.path.join(OUT,name+".fbx"),use_selection=True,apply_scale_options='FBX_SCALE_ALL',add_leaf_bones=False,embed_textures=True)
     return ob
 
 # ORGANIC ISLAND: dense sculpted terrain mesh, not a flat slab.
