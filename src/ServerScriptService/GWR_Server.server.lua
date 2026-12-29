@@ -121,20 +121,54 @@ local function createPlant(box, plantedAt)
     if previous then previous:Destroy() end
 
     local elapsed = math.max(0, os.time() - plantedAt)
-    local stage = math.clamp(math.floor(elapsed / (Config.GROW_TIME / 3)) + 1, 1, 4)
+    local progress = math.clamp(elapsed / Config.GROW_TIME, 0, 1)
+    local stage = math.clamp(math.floor(progress * 3) + 1, 1, 4)
     local plant = Instance.new("Folder")
     plant.Name = "PlantVisual"
     plant.Parent = box
 
-    local scale = 0.22 + stage * 0.19
+    -- The plant grows from a tiny sprout to its full authored mesh size.
+    -- The imported model pivot is at soil level, so it grows upward in place.
+    local initialScale = 0.08 + progress * 0.82
+    local soilY = box.Position.Y + 0.60
     local model = placeArtAsset("GWR_Flower_Plant", plant,
-        CFrame.new(box.Position.X, box.Position.Y + 0.7, box.Position.Z), scale, false)
+        CFrame.new(box.Position.X, soilY, box.Position.Z), initialScale, false)
     if not model then
         plant:Destroy()
         return
     end
     plant:SetAttribute("Stage", stage)
     plant:SetAttribute("PlantedAt", plantedAt)
+    plant:SetAttribute("GrowthProgress", progress)
+
+    local remaining = math.max(0, Config.GROW_TIME - elapsed)
+    if remaining > 0 and model:IsA("Model") then
+        local growth = Instance.new("NumberValue")
+        growth.Name = "GrowthScale"
+        growth.Value = initialScale
+        growth.Parent = plant
+        local connection
+        connection = growth.Changed:Connect(function(value)
+            if model.Parent then
+                model:ScaleTo(value)
+                plant:SetAttribute("GrowthProgress",
+                    math.clamp((value - 0.08) / 0.82, 0, 1))
+            else
+                if connection then connection:Disconnect() end
+                growth:Destroy()
+            end
+        end)
+        local tween = TweenService:Create(
+            growth,
+            TweenInfo.new(remaining, Enum.EasingStyle.Linear, Enum.EasingDirection.Out),
+            { Value = 0.90 }
+        )
+        tween.Completed:Connect(function()
+            if connection then connection:Disconnect() end
+            if growth.Parent then growth:Destroy() end
+        end)
+        tween:Play()
+    end
 end
 
 local currentWeather = "Sunny"
