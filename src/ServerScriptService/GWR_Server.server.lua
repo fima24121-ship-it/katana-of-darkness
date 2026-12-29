@@ -182,6 +182,51 @@ local function updateBoxPrompt(box, data)
     end)
 end
 
+local function addLowPolyNature(parent, center, radius, seed)
+    local rng = Random.new(seed)
+    local greens = {Color3.fromRGB(73,176,88), Color3.fromRGB(92,198,102), Color3.fromRGB(120,211,105), Color3.fromRGB(58,151,83)}
+    local flowers = {Color3.fromRGB(255,115,160), Color3.fromRGB(255,220,90), Color3.fromRGB(145,130,255), Color3.fromRGB(255,245,220)}
+    for i = 1, 115 do
+        local a, d = rng:NextNumber(0, math.pi * 2), rng:NextNumber(12, radius)
+        local x, z = center.X + math.cos(a) * d, center.Z + math.sin(a) * d
+        local tuft = makePart(parent, "LowPolyGrass_" .. i, Vector3.new(rng:NextNumber(0.35,0.65), rng:NextNumber(0.55,1.05), 0.22), Vector3.new(x,0.55,z), greens[rng:NextInteger(1,#greens)], Enum.Material.Grass)
+        tuft.Shape = Enum.PartType.Wedge
+        tuft.CFrame = CFrame.new(x,0.55,z) * CFrame.Angles(0,rng:NextNumber(0,math.pi*2),rng:NextNumber(-0.2,0.2))
+        if i % 4 == 0 then
+            local f = makePart(parent, "TinyFlower_" .. i, Vector3.new(0.22,0.22,0.22), Vector3.new(x,1.05,z), flowers[rng:NextInteger(1,#flowers)], Enum.Material.Neon)
+            f.Shape = Enum.PartType.Ball
+        end
+    end
+    for i = 1, 13 do
+        local a, d = rng:NextNumber(0, math.pi * 2), rng:NextNumber(radius * 0.48, radius * 0.88)
+        local x, z = center.X + math.cos(a) * d, center.Z + math.sin(a) * d
+        local h = rng:NextNumber(4.5,6.5)
+        local trunk = makePart(parent, "TreeTrunk_" .. i, Vector3.new(1.35,h,1.35), Vector3.new(x,0.5+h/2,z), Color3.fromRGB(123,79,48), Enum.Material.Wood)
+        trunk.Shape = Enum.PartType.Cylinder
+        for layer = 1, 3 do
+            local size = 5.2 - layer * 0.8
+            local crown = makePart(parent, "TreeCrown_" .. i .. "_" .. layer, Vector3.new(size,3.2,size), Vector3.new(x,0.5+h+layer*1.15,z), greens[rng:NextInteger(1,#greens)], Enum.Material.Grass)
+            crown.Shape = Enum.PartType.Ball
+        end
+    end
+    for i = 1, 28 do
+        local a, d = rng:NextNumber(0, math.pi * 2), rng:NextNumber(9, radius * 0.92)
+        local x, z = center.X + math.cos(a) * d, center.Z + math.sin(a) * d
+        if i % 3 == 0 then
+            local rock = makePart(parent, "PastelRock_" .. i, Vector3.new(rng:NextNumber(1.2,2.4),rng:NextNumber(0.8,1.5),rng:NextNumber(1.1,2)), Vector3.new(x,0.85,z), Color3.fromRGB(145,165,185), Enum.Material.Slate)
+            rock.Shape = Enum.PartType.Ball
+        else
+            local bush = makePart(parent, "RoundBush_" .. i, Vector3.new(2.2,1.8,2.2), Vector3.new(x,1.25,z), greens[rng:NextInteger(1,#greens)], Enum.Material.Grass)
+            bush.Shape = Enum.PartType.Ball
+        end
+        if i % 7 == 0 then
+            makePart(parent, "MushroomStem_" .. i, Vector3.new(0.28,0.7,0.28), Vector3.new(x+1,1.1,z), Color3.fromRGB(245,230,205), Enum.Material.SmoothPlastic)
+            local cap = makePart(parent, "MushroomCap_" .. i, Vector3.new(1.1,0.45,1.1), Vector3.new(x+1,1.55,z), Color3.fromRGB(255,105,120), Enum.Material.SmoothPlastic)
+            cap.Shape = Enum.PartType.Ball
+        end
+    end
+end
+
 local function buildWorld()
     setupLighting()
     local old = workspace:FindFirstChild("GWR_World")
@@ -192,6 +237,18 @@ local function buildWorld()
 
     makePart(world, "MainIsland", Vector3.new(190, 4, 150), Vector3.new(0, -2, 0), Color3.fromRGB(80, 190, 105), Enum.Material.Grass)
     makePart(world, "Path", Vector3.new(22, 0.3, 145), Vector3.new(0, 0.15, 0), Color3.fromRGB(245, 205, 135), Enum.Material.Sand)
+    local islandTop = makePart(world, "IslandTopGrass", Vector3.new(184, 0.45, 144), Vector3.new(0, 0.12, 0), Color3.fromRGB(92, 194, 104), Enum.Material.Grass)
+    islandTop.CanCollide = true
+    makePart(world, "PathEdgeLeft", Vector3.new(1.1, 0.18, 140), Vector3.new(-11.8, 0.38, 0), Color3.fromRGB(255, 226, 160), Enum.Material.Sand)
+    makePart(world, "PathEdgeRight", Vector3.new(1.1, 0.18, 140), Vector3.new(11.8, 0.38, 0), Color3.fromRGB(255, 226, 160), Enum.Material.Sand)
+    addLowPolyNature(world, Vector3.new(0, 0, 0), 88, 2417)
+    for i = 1, 10 do
+        local z = -62 + i * 13
+        for _, side in ipairs({-1, 1}) do
+            local stone = makePart(world, "PathSteppingStone_" .. i .. "_" .. side, Vector3.new(3.2, 0.35, 4.2), Vector3.new(side * 14, 0.45, z), Color3.fromRGB(225, 205, 170), Enum.Material.Slate)
+            stone.CFrame *= CFrame.Angles(0, math.rad((i % 3 - 1) * 8), 0)
+        end
+    end
 
     plotsFolder = Instance.new("Folder")
     plotsFolder.Name = "Garages"
