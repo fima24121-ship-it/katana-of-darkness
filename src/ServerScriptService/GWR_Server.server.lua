@@ -98,6 +98,8 @@ local function createPlant(box, plantedAt)
     plant:SetAttribute("Stage", stage)
 end
 
+local currentWeather = "Sunny"
+
 local function updateBoxPrompt(box, data)
     local prompt = box:FindFirstChildOfClass("ProximityPrompt")
     if not prompt then
@@ -154,8 +156,6 @@ local function updateBoxPrompt(box, data)
         StateUpdate:FireClient(player, stats.coins, stats.seeds, currentWeather)
     end)
 end
-
-local currentWeather = "Sunny"
 
 local function buildWorld()
     setupLighting()
