@@ -2,6 +2,10 @@
 # Run in Blender 3.6+ / 4.x: Scripting > Open > Run Script.
 # Creates editable, UV-mapped, textured low-poly/smooth assets and exports FBX files.
 import bpy, math, os, random
+try:
+    bpy.ops.preferences.addon_enable(module='io_scene_fbx')
+except Exception:
+    pass
 from mathutils import Vector
 from math import sin, cos, pi
 random.seed(2412)
