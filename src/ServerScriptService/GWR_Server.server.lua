@@ -82,8 +82,10 @@ local function createPlant(box, plantedAt)
     local mound = makePart(plant, "FreshSoil", Vector3.new(1.35, 0.22, 1.35), Vector3.new(box.Position.X, baseY, box.Position.Z), Color3.fromRGB(105, 72, 43), Enum.Material.Ground)
     mound.Shape = Enum.PartType.Ball
 
-    local stem = makePart(plant, "MainStem", Vector3.new(0.16, height, 0.16), Vector3.new(box.Position.X, baseY + height / 2, box.Position.Z), Color3.fromRGB(55, 155, 65), Enum.Material.Grass)
+    local stemPosition = Vector3.new(box.Position.X, baseY + height / 2, box.Position.Z)
+    local stem = makePart(plant, "MainStem", Vector3.new(height, 0.16, 0.16), stemPosition, Color3.fromRGB(55, 155, 65), Enum.Material.Grass)
     stem.Shape = Enum.PartType.Cylinder
+    stem.CFrame = CFrame.new(stemPosition) * CFrame.Angles(0, 0, math.rad(90))
 
     local leafCount = math.min(2 + stage * 2, 8)
     for i = 1, leafCount do
