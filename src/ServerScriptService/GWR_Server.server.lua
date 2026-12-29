@@ -3,6 +3,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DataStoreService = game:GetService("DataStoreService")
 local Lighting = game:GetService("Lighting")
 local TweenService = game:GetService("TweenService")
+local ServerStorage = game:GetService("ServerStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local Store = DataStoreService:GetDataStore("GWR_PlayerData_v1")
@@ -40,6 +41,47 @@ local function makePart(parent, name, size, position, color, material)
     return p
 end
 
+
+-- Imported Blender meshes live in ServerStorage/GWR_Assets.
+local function getArtAsset(name)
+    local folder = ServerStorage:FindFirstChild("GWR_Assets")
+    return folder and folder:FindFirstChild(name) or nil
+end
+
+local function placeArtAsset(name, parent, targetCFrame, scale, canCollide)
+    local template = getArtAsset(name)
+    if not template then
+        warn("[GWR] Missing custom mesh asset: ServerStorage/GWR_Assets/" .. name)
+        return nil
+    end
+    local clone = template:Clone()
+    clone.Name = name
+    clone.Parent = parent
+    if clone:IsA("Model") then
+        if scale and scale ~= 1 then
+            local ok, err = pcall(function() clone:ScaleTo(scale) end)
+            if not ok then warn("[GWR] Could not scale " .. name .. ": " .. tostring(err)) end
+        end
+        clone:PivotTo(targetCFrame)
+    elseif clone:IsA("BasePart") then
+        if scale and scale ~= 1 then clone.Size *= scale end
+        clone.CFrame = targetCFrame
+    end
+    for _, descendant in ipairs(clone:GetDescendants()) do
+        if descendant:IsA("BasePart") then
+            descendant.Anchored = true
+            descendant.CanCollide = canCollide == true
+            descendant.CanTouch = false
+        end
+    end
+    if clone:IsA("BasePart") then
+        clone.Anchored = true
+        clone.CanCollide = canCollide == true
+        clone.CanTouch = false
+    end
+    return clone
+end
+
 local function setupLighting()
     Lighting.Technology = Enum.Technology.Future
     Lighting.Brightness = 3
@@ -73,57 +115,24 @@ end
 local function createPlant(box, plantedAt)
     local previous = box:FindFirstChild("PlantVisual")
     if previous then previous:Destroy() end
+
+    local elapsed = math.max(0, os.time() - plantedAt)
+    local stage = math.clamp(math.floor(elapsed / (Config.GROW_TIME / 3)) + 1, 1, 4)
     local plant = Instance.new("Folder")
     plant.Name = "PlantVisual"
     plant.Parent = box
 
-    local elapsed = math.max(0, os.time() - plantedAt)
-    local stage = math.clamp(math.floor(elapsed / (Config.GROW_TIME / 3)) + 1, 1, 4)
-    local baseY = box.Position.Y + 0.68
-    local height = 0.65 + stage * 0.42
-
-    local mound = makePart(plant, "FreshSoil", Vector3.new(1.35, 0.22, 1.35), Vector3.new(box.Position.X, baseY, box.Position.Z), Color3.fromRGB(105, 72, 43), Enum.Material.Ground)
-    mound.Shape = Enum.PartType.Ball
-
-    local stemPosition = Vector3.new(box.Position.X, baseY + height / 2, box.Position.Z)
-    local stem = makePart(plant, "MainStem", Vector3.new(height, 0.16, 0.16), stemPosition, Color3.fromRGB(55, 155, 65), Enum.Material.Grass)
-    stem.Shape = Enum.PartType.Cylinder
-    stem.CFrame = CFrame.new(stemPosition) * CFrame.Angles(0, 0, math.rad(90))
-
-    local leafCount = math.min(2 + stage * 2, 8)
-    for i = 1, leafCount do
-        local side = (i % 2 == 0) and 1 or -1
-        local level = math.floor((i - 1) / 2) + 1
-        local y = baseY + 0.22 + level * (height / (math.ceil(leafCount / 2) + 1))
-        local leaf = makePart(plant, "Leaf_" .. i, Vector3.new(0.22, 0.12, 0.72), Vector3.new(box.Position.X + side * 0.25, y, box.Position.Z), Color3.fromRGB(75 + level * 4, 190 + level * 5, 85), Enum.Material.Grass)
-        leaf.Shape = Enum.PartType.Ball
-        leaf.CFrame = CFrame.new(leaf.Position) * CFrame.Angles(0, 0, side * math.rad(32))
+    local scale = 0.22 + stage * 0.19
+    local model = placeArtAsset("GWR_Flower_Plant", plant,
+        CFrame.new(box.Position.X, box.Position.Y + 0.7, box.Position.Z), scale, false)
+    if not model then
+        plant:Destroy()
+        return
     end
-
-    if stage >= 3 then
-        local bud = makePart(plant, "FlowerBud", Vector3.new(0.38, 0.38, 0.38), Vector3.new(box.Position.X, baseY + height + 0.08, box.Position.Z), Color3.fromRGB(255, 190, 75), Enum.Material.SmoothPlastic)
-        bud.Shape = Enum.PartType.Ball
-    end
-
-    if stage >= 4 then
-        local flowerCenter = Vector3.new(box.Position.X, baseY + height + 0.28, box.Position.Z)
-        for petal = 1, 6 do
-            local angle = math.rad((petal - 1) * 60)
-            local offset = Vector3.new(math.cos(angle) * 0.31, 0, math.sin(angle) * 0.31)
-            local bloom = makePart(plant, "Petal_" .. petal, Vector3.new(0.42, 0.2, 0.3), flowerCenter + offset, Color3.fromRGB(255, 105 + petal * 8, 175), Enum.Material.Neon)
-            bloom.Shape = Enum.PartType.Ball
-        end
-        local center = makePart(plant, "FlowerCenter", Vector3.new(0.32, 0.32, 0.32), flowerCenter, Color3.fromRGB(255, 220, 80), Enum.Material.Neon)
-        center.Shape = Enum.PartType.Ball
-        local light = Instance.new("PointLight")
-        light.Color = Color3.fromRGB(255, 150, 210)
-        light.Range = 9
-        light.Brightness = 0.85
-        light.Parent = center
-    end
-
     plant:SetAttribute("Stage", stage)
+    plant:SetAttribute("PlantedAt", plantedAt)
 end
+
 local currentWeather = "Sunny"
 
 local function updateBoxPrompt(box, data)
@@ -184,47 +193,18 @@ local function updateBoxPrompt(box, data)
 end
 
 local function addLowPolyNature(parent, center, radius, seed)
+    -- Authored Blender tree meshes replace the previous Roblox Part-based tree kit.
     local rng = Random.new(seed)
-    local greens = {Color3.fromRGB(73,176,88), Color3.fromRGB(92,198,102), Color3.fromRGB(120,211,105), Color3.fromRGB(58,151,83)}
-    local flowers = {Color3.fromRGB(255,115,160), Color3.fromRGB(255,220,90), Color3.fromRGB(145,130,255), Color3.fromRGB(255,245,220)}
-    for i = 1, 115 do
-        local a, d = rng:NextNumber(0, math.pi * 2), rng:NextNumber(12, radius)
-        local x, z = center.X + math.cos(a) * d, center.Z + math.sin(a) * d
-        local tuft = makePart(parent, "LowPolyGrass_" .. i, Vector3.new(rng:NextNumber(0.35,0.65), rng:NextNumber(0.55,1.05), 0.22), Vector3.new(x,0.55,z), greens[rng:NextInteger(1,#greens)], Enum.Material.Grass)
-        tuft.Shape = Enum.PartType.Wedge
-        tuft.CFrame = CFrame.new(x,0.55,z) * CFrame.Angles(0,rng:NextNumber(0,math.pi*2),rng:NextNumber(-0.2,0.2))
-        if i % 4 == 0 then
-            local f = makePart(parent, "TinyFlower_" .. i, Vector3.new(0.22,0.22,0.22), Vector3.new(x,1.05,z), flowers[rng:NextInteger(1,#flowers)], Enum.Material.Neon)
-            f.Shape = Enum.PartType.Ball
-        end
-    end
-    for i = 1, 13 do
-        local a, d = rng:NextNumber(0, math.pi * 2), rng:NextNumber(radius * 0.48, radius * 0.88)
-        local x, z = center.X + math.cos(a) * d, center.Z + math.sin(a) * d
-        local h = rng:NextNumber(4.5,6.5)
-        local trunk = makePart(parent, "TreeTrunk_" .. i, Vector3.new(1.35,h,1.35), Vector3.new(x,0.5+h/2,z), Color3.fromRGB(123,79,48), Enum.Material.Wood)
-        trunk.Shape = Enum.PartType.Cylinder
-        for layer = 1, 3 do
-            local size = 5.2 - layer * 0.8
-            local crown = makePart(parent, "TreeCrown_" .. i .. "_" .. layer, Vector3.new(size,3.2,size), Vector3.new(x,0.5+h+layer*1.15,z), greens[rng:NextInteger(1,#greens)], Enum.Material.Grass)
-            crown.Shape = Enum.PartType.Ball
-        end
-    end
-    for i = 1, 28 do
-        local a, d = rng:NextNumber(0, math.pi * 2), rng:NextNumber(9, radius * 0.92)
-        local x, z = center.X + math.cos(a) * d, center.Z + math.sin(a) * d
-        if i % 3 == 0 then
-            local rock = makePart(parent, "PastelRock_" .. i, Vector3.new(rng:NextNumber(1.2,2.4),rng:NextNumber(0.8,1.5),rng:NextNumber(1.1,2)), Vector3.new(x,0.85,z), Color3.fromRGB(145,165,185), Enum.Material.Slate)
-            rock.Shape = Enum.PartType.Ball
-        else
-            local bush = makePart(parent, "RoundBush_" .. i, Vector3.new(2.2,1.8,2.2), Vector3.new(x,1.25,z), greens[rng:NextInteger(1,#greens)], Enum.Material.Grass)
-            bush.Shape = Enum.PartType.Ball
-        end
-        if i % 7 == 0 then
-            makePart(parent, "MushroomStem_" .. i, Vector3.new(0.28,0.7,0.28), Vector3.new(x+1,1.1,z), Color3.fromRGB(245,230,205), Enum.Material.SmoothPlastic)
-            local cap = makePart(parent, "MushroomCap_" .. i, Vector3.new(1.1,0.45,1.1), Vector3.new(x+1,1.55,z), Color3.fromRGB(255,105,120), Enum.Material.SmoothPlastic)
-            cap.Shape = Enum.PartType.Ball
-        end
+    local variants = {"GWR_Tree_Variant_1", "GWR_Tree_Variant_2", "GWR_Tree_Variant_3"}
+    for i = 1, 22 do
+        local angle = (i / 22) * math.pi * 2 + rng:NextNumber(-0.12, 0.12)
+        local distance = rng:NextNumber(radius * 0.62, radius * 0.91)
+        local x = center.X + math.cos(angle) * distance
+        local z = center.Z + math.sin(angle) * distance
+        local variant = variants[(i - 1) % #variants + 1]
+        local scale = rng:NextNumber(0.78, 1.18)
+        placeArtAsset(variant, parent,
+            CFrame.new(x, 0, z) * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0), scale, true)
     end
 end
 
@@ -335,56 +315,11 @@ local function buildWorld()
         local x = ((plotIndex - 1) % 3 - 1) * 58
         local z = (math.floor((plotIndex - 1) / 3) - 0.5) * 62
 
-        -- Bright garage shell with a large open front
-        makePart(plot, "Floor", Vector3.new(42, 1, 34), Vector3.new(x, 0.5, z), Color3.fromRGB(215, 225, 235), Enum.Material.Concrete)
-        makePart(plot, "BackWall", Vector3.new(42, 13, 1), Vector3.new(x, 7, z - 17), Color3.fromRGB(85, 145, 225), Enum.Material.SmoothPlastic)
-        makePart(plot, "LeftWall", Vector3.new(1, 13, 34), Vector3.new(x - 21, 7, z), Color3.fromRGB(110, 180, 245), Enum.Material.SmoothPlastic)
-        makePart(plot, "RightWall", Vector3.new(1, 13, 34), Vector3.new(x + 21, 7, z), Color3.fromRGB(110, 180, 245), Enum.Material.SmoothPlastic)
-        makePart(plot, "Roof", Vector3.new(42, 1, 34), Vector3.new(x, 13.5, z), Color3.fromRGB(55, 95, 165), Enum.Material.SmoothPlastic)
-
-        -- Colored structural trims and a readable garage entrance
-        for _, side in ipairs({-1, 1}) do
-            makePart(plot, "FrontPillar", Vector3.new(1.5, 13, 1.5), Vector3.new(x + side * 19.5, 7, z + 16), Color3.fromRGB(255, 190, 75), Enum.Material.SmoothPlastic)
-            makePart(plot, "WallTrim", Vector3.new(0.25, 13, 0.35), Vector3.new(x + side * 20.25, 7, z), Color3.fromRGB(65, 105, 180), Enum.Material.Neon)
-        end
-        makePart(plot, "EntranceHeader", Vector3.new(40, 1.2, 1.5), Vector3.new(x, 13, z + 16), Color3.fromRGB(255, 190, 75), Enum.Material.SmoothPlastic)
-        makePart(plot, "RoofGlow", Vector3.new(38, 0.18, 0.25), Vector3.new(x, 12.85, z + 15.1), Color3.fromRGB(100, 235, 255), Enum.Material.Neon)
-
-        -- Back-wall windows, wall panels and a colorful floor grid
-        for window = 1, 3 do
-            local wx = x + (window - 2) * 12
-            local glass = makePart(plot, "Window_" .. window, Vector3.new(8, 4.5, 0.18), Vector3.new(wx, 8.3, z - 16.35), Color3.fromRGB(115, 225, 255), Enum.Material.Glass)
-            glass.Transparency = 0.25
-            makePart(plot, "WindowFrameTop_" .. window, Vector3.new(8.5, 0.25, 0.35), Vector3.new(wx, 10.65, z - 16.2), Color3.fromRGB(245, 250, 255), Enum.Material.SmoothPlastic)
-            makePart(plot, "WindowFrameBottom_" .. window, Vector3.new(8.5, 0.25, 0.35), Vector3.new(wx, 5.95, z - 16.2), Color3.fromRGB(245, 250, 255), Enum.Material.SmoothPlastic)
-        end
-        for tile = 1, 5 do
-            makePart(plot, "FloorStripe_" .. tile, Vector3.new(0.12, 0.04, 30), Vector3.new(x - 18 + tile * 6, 1.03, z), Color3.fromRGB(120, 190, 225), Enum.Material.Neon)
-        end
-
-        -- Ceiling lamps
-        for lamp = 1, 3 do
-            local lx = x + (lamp - 2) * 12
-            local fixture = makePart(plot, "CeilingLamp_" .. lamp, Vector3.new(5, 0.25, 1.2), Vector3.new(lx, 12.85, z), Color3.fromRGB(255, 245, 190), Enum.Material.Neon)
-            local point = Instance.new("PointLight")
-            point.Color = Color3.fromRGB(255, 235, 190)
-            point.Range = 18
-            point.Brightness = 0.65
-            point.Parent = fixture
-        end
-
-        local sign = makePart(plot, "Sign", Vector3.new(13, 3.2, 0.6), Vector3.new(x, 9.5, z + 17.1), Color3.fromRGB(255, 215, 85), Enum.Material.Neon)
-        local gui = Instance.new("SurfaceGui")
-        gui.Face = Enum.NormalId.Front
-        gui.Parent = sign
-        local label = Instance.new("TextLabel")
-        label.Size = UDim2.fromScale(1, 1)
-        label.BackgroundTransparency = 1
-        label.Text = "GROW GARAGE " .. plotIndex
-        label.TextScaled = true
-        label.Font = Enum.Font.GothamBlack
-        label.TextColor3 = Color3.fromRGB(55, 65, 95)
-        label.Parent = gui
+        -- Authored Blender garage mesh. Only the flat gameplay floor remains a simple Part.
+        makePart(plot, "PlotFloor", Vector3.new(42, 1, 34), Vector3.new(x, 0.5, z), Color3.fromRGB(215, 225, 235), Enum.Material.Concrete)
+        local garageModel = placeArtAsset("GWR_Garage_Studio", plot,
+            CFrame.new(x, 0.5, z) * CFrame.Angles(0, math.rad(180), 0), 3.45, true)
+        if garageModel then garageModel.Name = "GarageMesh" end
 
         local boxes = {}
         for boxIndex = 1, Config.BOXES_PER_PLOT do
@@ -393,14 +328,13 @@ local function buildWorld()
             local bx = x + (col - 1) * 11
             local bz = z - 7 + row * 12
 
-            -- Open cardboard planter: low base, four raised sides and folded corner tabs
-            local box = makePart(plot, "SoilBox_" .. boxIndex, Vector3.new(7, 0.65, 7), Vector3.new(bx, 1.35, bz), Color3.fromRGB(190, 132, 78), Enum.Material.WoodPlanks)
-            makePart(plot, "CardboardFront_" .. boxIndex, Vector3.new(7, 1.15, 0.28), Vector3.new(bx, 2.05, bz + 3.35), Color3.fromRGB(205, 151, 92), Enum.Material.Cardboard)
-            makePart(plot, "CardboardBack_" .. boxIndex, Vector3.new(7, 1.15, 0.28), Vector3.new(bx, 2.05, bz - 3.35), Color3.fromRGB(180, 126, 75), Enum.Material.Cardboard)
-            makePart(plot, "CardboardLeft_" .. boxIndex, Vector3.new(0.28, 1.15, 6.7), Vector3.new(bx - 3.35, 2.05, bz), Color3.fromRGB(195, 139, 82), Enum.Material.Cardboard)
-            makePart(plot, "CardboardRight_" .. boxIndex, Vector3.new(0.28, 1.15, 6.7), Vector3.new(bx + 3.35, 2.05, bz), Color3.fromRGB(195, 139, 82), Enum.Material.Cardboard)
-            makePart(plot, "Soil_" .. boxIndex, Vector3.new(6.25, 0.22, 6.25), Vector3.new(bx, 1.83, bz), Color3.fromRGB(75, 48, 30), Enum.Material.Ground)
-            makePart(plot, "CardboardLabel_" .. boxIndex, Vector3.new(1.4, 0.65, 0.08), Vector3.new(bx, 2.05, bz + 3.51), Color3.fromRGB(245, 220, 165), Enum.Material.SmoothPlastic)
+            -- Invisible interaction anchor + imported Blender planter mesh (no visible Part-built box).
+            local box = makePart(plot, "SoilBox_" .. boxIndex, Vector3.new(4.4, 1.2, 3.6), Vector3.new(bx, 1.25, bz), Color3.fromRGB(75, 48, 30), Enum.Material.Ground)
+            box.Transparency = 1
+            box.CanCollide = false
+            box.CanTouch = false
+            box.CanQuery = true
+            placeArtAsset("GWR_Planter_Box", plot, CFrame.new(bx, 1.0, bz), 0.82, true)
             table.insert(boxes, box)
         end
         plot:SetAttribute("PlotIndex", plotIndex)
