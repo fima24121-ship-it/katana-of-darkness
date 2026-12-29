@@ -8,7 +8,8 @@
 
 | Имя FBX | Назначение |
 |---|---|
-| `GWR_Island_Terrain.fbx` | Скульптурный остров с неровным рельефом |
+| `GWR_Island_Terrain.fbx` | Скульптурный остров с ровной игровой площадкой и естественными склонами |
+| `GWR_Hill_Sculpted.fbx` | Отдельный холм с органической формой |
 | `GWR_Tree_Variant_1.fbx` | Дерево, вариант 1 |
 | `GWR_Tree_Variant_2.fbx` | Дерево, вариант 2 |
 | `GWR_Tree_Variant_3.fbx` | Дерево, вариант 3 |
@@ -24,7 +25,7 @@
 2. В Roblox Studio включи панели **Explorer** и **Asset Manager** через меню View.
 3. В Explorer найди **ServerStorage**. Если его нет в списке, найди его в Explorer под DataModel.
 4. Нажми правой кнопкой на ServerStorage → Insert Object → Folder. Назови папку строго `GWR_Assets`.
-5. Для каждого из семи FBX открой **Avatar → Import 3D** (или 3D Importer), выбери FBX из `GWR_Exports` и проверь предпросмотр с текстурами.
+5. Для каждого из восьми FBX открой **Avatar → Import 3D** (или 3D Importer), выбери FBX из `GWR_Exports` и проверь предпросмотр с текстурами.
 6. Импортируй модель. Переименуй верхний объект в точное имя из таблицы выше.
 7. Перемести импортированную модель из Workspace в `ServerStorage/GWR_Assets`.
 8. Повтори для всех семи моделей.
