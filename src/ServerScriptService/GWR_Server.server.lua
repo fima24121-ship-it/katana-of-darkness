@@ -2,6 +2,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DataStoreService = game:GetService("DataStoreService")
 local Lighting = game:GetService("Lighting")
+local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local Store = DataStoreService:GetDataStore("GWR_PlayerData_v1")
@@ -227,6 +228,78 @@ local function addLowPolyNature(parent, center, radius, seed)
     end
 end
 
+local function createCloudLayer(parent)
+    local cloudFolder = Instance.new("Folder")
+    cloudFolder.Name = "SoftMovingClouds"
+    cloudFolder.Parent = parent
+
+    local rng = Random.new(8128)
+    local cloudWhite = Color3.fromRGB(250, 252, 255)
+    local cloudShade = Color3.fromRGB(194, 211, 235)
+
+    for cloudIndex = 1, 12 do
+        local cloud = Instance.new("Model")
+        cloud.Name = "PuffyCloud_" .. cloudIndex
+        cloud.Parent = cloudFolder
+
+        local x = rng:NextNumber(-145, 145)
+        local z = rng:NextNumber(-120, 120)
+        local y = rng:NextNumber(39, 55)
+        local scale = rng:NextNumber(0.85, 1.45)
+        local puffCount = rng:NextInteger(6, 9)
+        local puffs = {}
+
+        -- Soft blue-grey lower lobes create a gentle shaded underside.
+        for puff = 1, puffCount do
+            local angle = (puff - 1) / puffCount * math.pi * 2
+            local spread = rng:NextNumber(2.1, 3.8) * scale
+            local size = rng:NextNumber(5.5, 8.5) * scale
+            local offset = Vector3.new(math.cos(angle) * spread, rng:NextNumber(-0.7, 0.1), math.sin(angle) * spread)
+            local shadow = makePart(cloud, "SoftShadow_" .. puff, Vector3.new(size * 1.08, size * 0.62, size * 0.92), Vector3.new(x, y - 1.15 * scale, z) + offset, cloudShade, Enum.Material.SmoothPlastic)
+            shadow.Shape = Enum.PartType.Ball
+            shadow.Transparency = 0.2
+            shadow.CanCollide = false
+            shadow.CanTouch = false
+            shadow.CanQuery = false
+            table.insert(puffs, shadow)
+        end
+
+        -- Overlapping white spheres make one broad, fluffy cloud silhouette.
+        local centerSize = rng:NextNumber(8.5, 11) * scale
+        local center = makePart(cloud, "CloudHeart", Vector3.new(centerSize * 1.25, centerSize * 0.78, centerSize), Vector3.new(x, y, z), cloudWhite, Enum.Material.SmoothPlastic)
+        center.Shape = Enum.PartType.Ball
+        center.CanCollide = false
+        center.CanTouch = false
+        center.CanQuery = false
+        table.insert(puffs, center)
+
+        for puff = 1, puffCount do
+            local angle = (puff - 1) / puffCount * math.pi * 2
+            local spread = rng:NextNumber(2.2, 4.2) * scale
+            local size = rng:NextNumber(5.2, 8.2) * scale
+            local offset = Vector3.new(math.cos(angle) * spread, rng:NextNumber(0.25, 1.65) * scale, math.sin(angle) * spread)
+            local part = makePart(cloud, "CloudPuff_" .. puff, Vector3.new(size * 1.12, size * 0.82, size), Vector3.new(x, y, z) + offset, cloudWhite:Lerp(Color3.fromRGB(225, 238, 255), rng:NextNumber(0, 0.18)), Enum.Material.SmoothPlastic)
+            part.Shape = Enum.PartType.Ball
+            part.CanCollide = false
+            part.CanTouch = false
+            part.CanQuery = false
+            table.insert(puffs, part)
+        end
+
+        -- Slow drifting with a gentle vertical bob; each cluster keeps its shape.
+        local drift = Vector3.new(rng:NextNumber(18, 32), rng:NextNumber(1.2, 2.8), rng:NextNumber(-7, 7))
+        local duration = rng:NextNumber(42, 68)
+        for partIndex, part in ipairs(puffs) do
+            local phase = (partIndex / #puffs) * math.pi
+            local goal = {
+                Position = part.Position + Vector3.new(drift.X, drift.Y * math.sin(phase), drift.Z)
+            }
+            local tween = TweenService:Create(part, TweenInfo.new(duration, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), goal)
+            tween:Play()
+        end
+    end
+end
+
 local function buildWorld()
     setupLighting()
     local old = workspace:FindFirstChild("GWR_World")
@@ -242,6 +315,7 @@ local function buildWorld()
     makePart(world, "PathEdgeLeft", Vector3.new(1.1, 0.18, 140), Vector3.new(-11.8, 0.38, 0), Color3.fromRGB(255, 226, 160), Enum.Material.Sand)
     makePart(world, "PathEdgeRight", Vector3.new(1.1, 0.18, 140), Vector3.new(11.8, 0.38, 0), Color3.fromRGB(255, 226, 160), Enum.Material.Sand)
     addLowPolyNature(world, Vector3.new(0, 0, 0), 88, 2417)
+    createCloudLayer(world)
     for i = 1, 10 do
         local z = -62 + i * 13
         for _, side in ipairs({-1, 1}) do
