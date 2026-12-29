@@ -130,7 +130,7 @@ local function createPlant(box, plantedAt)
     -- The plant grows from a tiny sprout to its full authored mesh size.
     -- The imported model pivot is at soil level, so it grows upward in place.
     local initialScale = 0.08 + progress * 0.82
-    local soilY = box.Position.Y + 0.60
+    local soilY = box.Position.Y + 1.275
     local model = placeArtAsset("GWR_Flower_Plant", plant,
         CFrame.new(box.Position.X, soilY, box.Position.Z), initialScale, false)
     if not model then
