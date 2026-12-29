@@ -9,6 +9,7 @@ except Exception:
 from mathutils import Vector
 from math import sin, cos, pi
 random.seed(2412)
+_preview_index = 0
 
 _script_text = next((t for t in bpy.data.texts if t.name.endswith("generate_gwr_assets.py")), None)
 _script_dir = os.path.dirname(_script_text.filepath) if _script_text and _script_text.filepath else ""
@@ -64,10 +65,10 @@ def mesh_obj(name, verts, faces, material, smooth=False):
         for p in me.polygons: p.use_smooth=True
     return ob
 
-def uv_sphere(name, loc, scale, material, seg=20, rings=12):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=seg, ring_count=rings, location=loc)
+def uv_sphere(name, loc, scale, material, seg=2, rings=12):
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1, location=loc)
     o=bpy.context.object; o.name=name; o.scale=scale; o.data.materials.append(material)
-    for p in o.data.polygons:p.use_smooth=True
+    for p in o.data.polygons:p.use_smooth=False
     return o
 
 def bevel_box(name, loc, scale, material, bevel=.12):
@@ -130,6 +131,9 @@ def join_export(objects, name):
         tex=next((n for n in nodes if n.type=='TEX_IMAGE' and n.image==atlas),None)
         if tex and bs: m.node_tree.links.new(tex.outputs['Color'],bs.inputs['Base Color'])
     bpy.ops.export_scene.fbx(filepath=os.path.join(OUT,name+".fbx"),use_selection=True,apply_scale_options='FBX_SCALE_ALL',add_leaf_bones=False,embed_textures=True)
+    global _preview_index
+    ob.location = ((_preview_index % 3) * 34.0, 0.0, (_preview_index // 3) * 34.0)
+    _preview_index += 1
     return ob
 
 # ORGANIC ISLAND: dense sculpted terrain mesh, not a flat slab.
@@ -155,22 +159,30 @@ for i in range(18):
 island_parts=[o for o in bpy.context.scene.objects if o.type=='MESH']
 join_export(island_parts,"GWR_Island_Terrain")
 
-# Separate sculpted hill mesh for placement away from player plots.
-verts=[]; faces=[]; hn=40
-for iz in range(hn+1):
-    z=-1+2*iz/hn
-    for ix in range(hn+1):
-        x=-1+2*ix/hn
-        r=math.sqrt(x*x+z*z)
-        edge=max(0,1-r)
-        y=5.8*(edge**1.25)*(0.94+0.035*sin(x*11+z*4)+0.025*cos(z*13-x*3))
-        verts.append((x*14,y,z*12))
-for iz in range(hn):
-    for ix in range(hn):
-        a=iz*(hn+1)+ix
-        faces.append((a,a+1,a+hn+2,a+hn+1))
-hill=mesh_obj("Hill_Sculpted",verts,faces,grass_hi,True)
-solid=hill.modifiers.new("Hill earth depth","SOLIDIFY"); solid.thickness=2.2
+# Faceted low-poly hill with angular ridgelines, rock strata and grassy crown.
+verts=[(0,6.8,0)]; faces=[]; segments=13
+rings=[(0.28,5.9),(0.52,4.2),(0.76,2.1),(1.0,-0.65)]
+for ri,(radius,height) in enumerate(rings):
+    for j in range(segments):
+        a=2*pi*j/segments
+        wobble=1+0.075*sin(a*3+ri*1.7)+0.045*cos(a*5-ri)
+        x=14*radius*wobble*cos(a); z=12*radius*wobble*sin(a)
+        y=height+(0.45*sin(a*2+0.7)+0.25*cos(a*3-0.4))*radius
+        if ri==1 and j in (1,5,9): y+=0.8
+        if ri==2 and j in (3,7,11): y-=0.45
+        verts.append((x,y,z))
+for j in range(segments): faces.append((0,1+j,1+(j+1)%segments))
+for ri in range(len(rings)-1):
+    a0=1+ri*segments; b0=a0+segments
+    for j in range(segments):
+        a=a0+j; an=a0+(j+1)%segments; b=b0+j; bn=b0+(j+1)%segments
+        if (j+ri)%2: faces.extend([(a,b,an),(an,b,bn)])
+        else: faces.extend([(a,b,bn),(a,bn,an)])
+hill=mesh_obj("Hill_Sculpted_LowPoly",verts,faces,grass_hi,False)
+hill.data.materials.append(rock)
+for poly in hill.data.polygons:
+    center_y=sum(hill.data.vertices[i].co.y for i in poly.vertices)/len(poly.vertices)
+    poly.material_index=0 if center_y>2.65 else 1
 join_export([hill],"GWR_Hill_Sculpted")
 
 # TREE VARIANTS: tapered curved trunk, branching limbs and layered organic crowns.
@@ -223,37 +235,55 @@ for x in [-3,0,3]:
 garage_parts=list(bpy.context.scene.objects)[start:]
 join_export(garage_parts,"GWR_Garage_Studio")
 
-# PLANTER BOX: thick crafted timber boards, inset soil, corner posts, decorative metal bands.
+# OPEN-TOP CORRUGATED CARDBOARD GROW BOX with folded flaps and two side hand-grips.
 start=len(bpy.context.scene.objects)
-w=4.4; d=3.6; h=1.15
-bevel_box("Planter bottom",(0,.25,0),(w,.35,d),wood,.14)
+cardboard=mat("Recycled kraft cardboard",(0.48,.285,.13),.94,34,.24)
+cardboard_light=mat("Folded cardboard edges",(0.66,.44,.24),.92,22,.12)
+ink=mat("Box print | forest green",(.12,.25,.16),.78,8,.03)
+slot=mat("Handle recess shadow",(.16,.095,.045),1,7,.02)
+w=4.25; d=4.05; h=2.25
+bevel_box("Cardboard base",(0,.16,0),(w,.28,d),cardboard,.07)
+for y in [-d/2,d/2]: bevel_box("Carton wall",(0,h/2,y),(w,h,.16),cardboard,.055)
+for x in [-w/2,w/2]: bevel_box("Carton wall",(x,h/2,0),(.16,h,d),cardboard,.055)
 for y in [-d/2,d/2]:
-    for row in range(2):
-        bevel_box("Long timber board",(0,.48+row*.43,y),(w,.42,.22),wood,.09)
+    flap=bevel_box("Folded top flap",(0,h+.025,y*.68),(w*.92,.12,.82),cardboard_light,.045)
+    flap.rotation_euler[0]=math.radians(8 if y>0 else -8)
 for x in [-w/2,w/2]:
-    for row in range(2):
-        bevel_box("Side timber board",(x,.48+row*.43,0),(.22,.42,d),wood,.09)
-for x in [-w/2+.12,w/2-.12]:
-    for z in [-d/2+.12,d/2-.12]:
-        bevel_box("Corner joinery",(x,.92,z),(.32,1.25,.32),trim,.08)
-bevel_box("Rich soil surface",(0,1.04,0),(w-.42,.18,d-.42),earth,.18)
-for y in [-d/2-.12,d/2+.12]:
-    for x in [-1.4,0,1.4]:
-        bevel_box("Metal planter bracket",(x,.82,y),(.12,.75,.08),metal,.035)
+    flap=bevel_box("Side top flap",(x*.68,h+.025,0),(.82,.12,d*.88),cardboard_light,.045)
+    flap.rotation_euler[1]=math.radians(-8 if x>0 else 8)
+for x in [-w/2-.025,w/2+.025]:
+    bevel_box("Handle recess",(x,1.52,0),(.035,.34,1.12),slot,.13)
+    for z in [-.63,.63]:
+        bevel_box("Handle folded lip",(x*1.012,1.52,z),(.07,.12,.16),cardboard_light,.035)
+    for y in [1.32,1.72]:
+        bevel_box("Handle folded edge",(x*1.012,y,0),(.07,.12,1.05),cardboard_light,.035)
+bevel_box("Front label panel",(0,1.34,-d/2-.095),(1.65,.72,.035),cardboard_light,.045)
+bevel_box("Label print",(0,1.34,-d/2-.12),(1.38,.48,.025),ink,.025)
+bevel_box("Soil volume",(0,1.03,0),(w-.48,.26,d-.48),earth,.12)
+for i in range(38):
+    a=random.uniform(0,2*pi); r=random.uniform(.18,1.55)
+    px=math.cos(a)*r; pz=math.sin(a)*r
+    uv_sphere("Soil granule",(px,1.19+random.uniform(0,.035),pz),(random.uniform(.045,.11),.035,random.uniform(.045,.11)),rock)
+for i in range(16):
+    x=random.uniform(-1.65,1.65); z=random.uniform(-1.5,1.5)
+    cylinder_between("Soil fibre",(x,1.19,z),(x+.07,1.22,z+.04),.018,.008,cardboard_light,5)
 planter_parts=list(bpy.context.scene.objects)[start:]
 join_export(planter_parts,"GWR_Planter_Box")
 
-# FLOWER PLANT: curved stem, leaves, layered petals and a detailed centre.
+# FLOWER PLANT: low-poly stem, pointed leaves and layered petals.
 start=len(bpy.context.scene.objects)
-cylinder_between("Stem",(0,0,0),(.05,2.2,0),.10,.055,leaf1,10)
+cylinder_between("Stem",(0,0,0),(.08,2.05,0),.09,.045,leaf1,7)
 for side in [-1,1]:
-    cylinder_between("Leaf stalk",(0,.75,0),(side*.7,1.25,.08),.055,.025,leaf1,8)
-    uv_sphere("Leaf blade",(side*.72,1.28,.08),(.52,.12,.25),leaf2,16,10)
-for k in range(8):
-    a=2*pi*k/8
-    uv_sphere("Petal",(0.38*cos(a),2.2+.05*sin(a),.38*sin(a)),(.34,.18,.22),flower if k%2 else petal,16,10)
-uv_sphere("Flower heart",(0,2.29,0),(.2,.2,.2),petal,16,10)
-plant_parts=list(bpy.context.scene.objects)[start:]
+    b=Vector((side*.0,.48,0)); tip=Vector((side*1.0,1.38,.12)); direction=tip-b
+    sidev=Vector((-direction.z,0,direction.x)).normalized()*.22
+    leafverts=[tuple(b),tuple(b+direction*.48+sidev),tuple(tip),tuple(b+direction*.48-sidev),tuple(b+Vector((0,.12,0)))]
+    mesh_obj("Pointed leaf",leafverts,[(0,1,4),(1,2,4),(2,3,4),(3,0,4)],leaf2,False)
+for k in range(7):
+    a=2*pi*k/7
+    uv_sphere("Petal",(0.30*cos(a),2.12+.04*sin(a),.30*sin(a)),(.28,.13,.18),flower)
+uv_sphere("Flower heart",(0,2.18,0),(.16,.16,.16),petal)
+
+plant_parts=list(bpy.context.scene.objects)[start:]plant_parts=list(bpy.context.scene.objects)[start:]
 join_export(plant_parts,"GWR_Flower_Plant")
 
 # Save a native editable Blender project with all source collections.
