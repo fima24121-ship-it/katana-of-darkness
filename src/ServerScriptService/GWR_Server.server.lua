@@ -288,10 +288,12 @@ local function buildWorld()
     world.Name = "GWR_World"
     world.Parent = workspace
 
-    makePart(world, "MainIsland", Vector3.new(190, 4, 150), Vector3.new(0, -2, 0), Color3.fromRGB(80, 190, 105), Enum.Material.Grass)
+    -- Prefer the sculpted Blender island mesh; retain a safe terrain pad until it is imported.
+    local islandMesh = placeArtAsset("GWR_Island_Terrain", world, CFrame.new(0, 0, 0), 4.5, true)
+    if not islandMesh then
+        makePart(world, "MainIsland_Fallback", Vector3.new(190, 4, 150), Vector3.new(0, -2, 0), Color3.fromRGB(80, 190, 105), Enum.Material.Grass)
+    end
     makePart(world, "Path", Vector3.new(22, 0.3, 145), Vector3.new(0, 0.15, 0), Color3.fromRGB(245, 205, 135), Enum.Material.Sand)
-    local islandTop = makePart(world, "IslandTopGrass", Vector3.new(184, 0.2, 144), Vector3.new(0, -0.12, 0), Color3.fromRGB(92, 194, 104), Enum.Material.Grass)
-    islandTop.CanCollide = true
     makePart(world, "PathEdgeLeft", Vector3.new(1.1, 0.18, 140), Vector3.new(-11.8, 0.38, 0), Color3.fromRGB(255, 226, 160), Enum.Material.Sand)
     makePart(world, "PathEdgeRight", Vector3.new(1.1, 0.18, 140), Vector3.new(11.8, 0.38, 0), Color3.fromRGB(255, 226, 160), Enum.Material.Sand)
     addLowPolyNature(world, Vector3.new(0, 0, 0), 88, 2417)
