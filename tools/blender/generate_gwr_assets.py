@@ -98,6 +98,9 @@ def join_export(objects, name):
     bpy.context.view_layer.objects.active=objects[0]
     bpy.ops.object.join()
     ob=objects[0]; ob.name=name
+    # Put every exported asset pivot at its ground/origin reference so Roblox PivotTo is predictable.
+    bpy.context.scene.cursor.location=(0,0,0)
+    bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
     # Apply modifiers and create a real UV texture atlas from the procedural materials.
     bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
     bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active=ob
@@ -223,14 +226,14 @@ join_export(planter_parts,"GWR_Planter_Box")
 
 # FLOWER PLANT: curved stem, leaves, layered petals and a detailed centre.
 start=len(bpy.context.scene.objects)
-cylinder_between("Stem",(0,1.05,0),(.05,3.25,0),.10,.055,leaf1,10)
+cylinder_between("Stem",(0,0,0),(.05,2.2,0),.10,.055,leaf1,10)
 for side in [-1,1]:
-    cylinder_between("Leaf stalk",(0,1.8,0),(side*.7,2.3,.08),.055,.025,leaf1,8)
-    uv_sphere("Leaf blade",(side*.72,2.33,.08),(.52,.12,.25),leaf2,16,10)
+    cylinder_between("Leaf stalk",(0,.75,0),(side*.7,1.25,.08),.055,.025,leaf1,8)
+    uv_sphere("Leaf blade",(side*.72,1.28,.08),(.52,.12,.25),leaf2,16,10)
 for k in range(8):
     a=2*pi*k/8
-    uv_sphere("Petal",(0.38*cos(a),3.25+.05*sin(a),.38*sin(a)),(.34,.18,.22),flower if k%2 else petal,16,10)
-uv_sphere("Flower heart",(0,3.34,0),(.2,.2,.2),petal,16,10)
+    uv_sphere("Petal",(0.38*cos(a),2.2+.05*sin(a),.38*sin(a)),(.34,.18,.22),flower if k%2 else petal,16,10)
+uv_sphere("Flower heart",(0,2.29,0),(.2,.2,.2),petal,16,10)
 plant_parts=list(bpy.context.scene.objects)[start:]
 join_export(plant_parts,"GWR_Flower_Plant")
 
