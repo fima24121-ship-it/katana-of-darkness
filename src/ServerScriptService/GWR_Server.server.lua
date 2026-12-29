@@ -73,31 +73,52 @@ local function createPlant(box, plantedAt)
     local plant = Instance.new("Folder")
     plant.Name = "PlantVisual"
     plant.Parent = box
+
     local elapsed = math.max(0, os.time() - plantedAt)
     local stage = math.clamp(math.floor(elapsed / (Config.GROW_TIME / 3)) + 1, 1, 4)
-    local height = 0.7 + stage * 0.48
-    local center = box.Position + Vector3.new(0, 1.15 + height / 2, 0)
-    makePart(plant, "Stem", Vector3.new(0.18, height, 0.18), center, Color3.fromRGB(65, 190, 85), Enum.Material.Grass)
+    local baseY = box.Position.Y + 1.05
+    local height = 0.65 + stage * 0.42
 
-    for i = 1, math.min(stage + 1, 4) do
+    local mound = makePart(plant, "FreshSoil", Vector3.new(1.35, 0.22, 1.35), Vector3.new(box.Position.X, baseY, box.Position.Z), Color3.fromRGB(105, 72, 43), Enum.Material.Ground)
+    mound.Shape = Enum.PartType.Ball
+
+    local stem = makePart(plant, "MainStem", Vector3.new(0.16, height, 0.16), Vector3.new(box.Position.X, baseY + height / 2, box.Position.Z), Color3.fromRGB(55, 155, 65), Enum.Material.Grass)
+    stem.Shape = Enum.PartType.Cylinder
+
+    local leafCount = math.min(2 + stage * 2, 8)
+    for i = 1, leafCount do
         local side = (i % 2 == 0) and 1 or -1
-        local y = box.Position.Y + 1.25 + i * (height / (stage + 2))
-        local leaf = makePart(plant, "Leaf", Vector3.new(0.22, 0.12, 0.72), Vector3.new(box.Position.X + side * 0.32, y, box.Position.Z), Color3.fromRGB(90, 225, 105), Enum.Material.Grass)
-        leaf.CFrame = CFrame.new(leaf.Position) * CFrame.Angles(0, 0, side * math.rad(25))
+        local level = math.floor((i - 1) / 2) + 1
+        local y = baseY + 0.22 + level * (height / (math.ceil(leafCount / 2) + 1))
+        local leaf = makePart(plant, "Leaf_" .. i, Vector3.new(0.22, 0.12, 0.72), Vector3.new(box.Position.X + side * 0.25, y, box.Position.Z), Color3.fromRGB(75 + level * 4, 190 + level * 5, 85), Enum.Material.Grass)
+        leaf.Shape = Enum.PartType.Ball
+        leaf.CFrame = CFrame.new(leaf.Position) * CFrame.Angles(0, 0, side * math.rad(32))
+    end
+
+    if stage >= 3 then
+        local bud = makePart(plant, "FlowerBud", Vector3.new(0.38, 0.38, 0.38), Vector3.new(box.Position.X, baseY + height + 0.08, box.Position.Z), Color3.fromRGB(255, 190, 75), Enum.Material.SmoothPlastic)
+        bud.Shape = Enum.PartType.Ball
     end
 
     if stage >= 4 then
-        local flower = makePart(plant, "Bloom", Vector3.new(0.72, 0.72, 0.72), center + Vector3.new(0, height / 2 + 0.35, 0), Color3.fromRGB(255, 105, 195), Enum.Material.Neon)
-        flower.Shape = Enum.PartType.Ball
+        local flowerCenter = Vector3.new(box.Position.X, baseY + height + 0.28, box.Position.Z)
+        for petal = 1, 6 do
+            local angle = math.rad((petal - 1) * 60)
+            local offset = Vector3.new(math.cos(angle) * 0.31, 0, math.sin(angle) * 0.31)
+            local bloom = makePart(plant, "Petal_" .. petal, Vector3.new(0.42, 0.2, 0.3), flowerCenter + offset, Color3.fromRGB(255, 105 + petal * 8, 175), Enum.Material.Neon)
+            bloom.Shape = Enum.PartType.Ball
+        end
+        local center = makePart(plant, "FlowerCenter", Vector3.new(0.32, 0.32, 0.32), flowerCenter, Color3.fromRGB(255, 220, 80), Enum.Material.Neon)
+        center.Shape = Enum.PartType.Ball
         local light = Instance.new("PointLight")
-        light.Color = flower.Color
-        light.Range = 7
-        light.Brightness = 0.7
-        light.Parent = flower
+        light.Color = Color3.fromRGB(255, 150, 210)
+        light.Range = 9
+        light.Brightness = 0.85
+        light.Parent = center
     end
+
     plant:SetAttribute("Stage", stage)
 end
-
 local currentWeather = "Sunny"
 
 local function updateBoxPrompt(box, data)
@@ -179,13 +200,45 @@ local function buildWorld()
         local x = ((plotIndex - 1) % 3 - 1) * 58
         local z = (math.floor((plotIndex - 1) / 3) - 0.5) * 62
 
-        makePart(plot, "Floor", Vector3.new(42, 1, 34), Vector3.new(x, 0.5, z), Color3.fromRGB(205, 215, 225), Enum.Material.Concrete)
-        makePart(plot, "BackWall", Vector3.new(42, 13, 1), Vector3.new(x, 7, z - 17), Color3.fromRGB(95, 155, 225), Enum.Material.SmoothPlastic)
-        makePart(plot, "LeftWall", Vector3.new(1, 13, 34), Vector3.new(x - 21, 7, z), Color3.fromRGB(110, 175, 240), Enum.Material.SmoothPlastic)
-        makePart(plot, "RightWall", Vector3.new(1, 13, 34), Vector3.new(x + 21, 7, z), Color3.fromRGB(110, 175, 240), Enum.Material.SmoothPlastic)
+        -- Bright garage shell with a large open front
+        makePart(plot, "Floor", Vector3.new(42, 1, 34), Vector3.new(x, 0.5, z), Color3.fromRGB(215, 225, 235), Enum.Material.Concrete)
+        makePart(plot, "BackWall", Vector3.new(42, 13, 1), Vector3.new(x, 7, z - 17), Color3.fromRGB(85, 145, 225), Enum.Material.SmoothPlastic)
+        makePart(plot, "LeftWall", Vector3.new(1, 13, 34), Vector3.new(x - 21, 7, z), Color3.fromRGB(110, 180, 245), Enum.Material.SmoothPlastic)
+        makePart(plot, "RightWall", Vector3.new(1, 13, 34), Vector3.new(x + 21, 7, z), Color3.fromRGB(110, 180, 245), Enum.Material.SmoothPlastic)
         makePart(plot, "Roof", Vector3.new(42, 1, 34), Vector3.new(x, 13.5, z), Color3.fromRGB(55, 95, 165), Enum.Material.SmoothPlastic)
 
-        local sign = makePart(plot, "Sign", Vector3.new(12, 3, 0.5), Vector3.new(x, 9, z + 17.6), Color3.fromRGB(255, 210, 80), Enum.Material.Neon)
+        -- Colored structural trims and a readable garage entrance
+        for _, side in ipairs({-1, 1}) do
+            makePart(plot, "FrontPillar", Vector3.new(1.5, 13, 1.5), Vector3.new(x + side * 19.5, 7, z + 16), Color3.fromRGB(255, 190, 75), Enum.Material.SmoothPlastic)
+            makePart(plot, "WallTrim", Vector3.new(0.25, 13, 0.35), Vector3.new(x + side * 20.25, 7, z), Color3.fromRGB(65, 105, 180), Enum.Material.Neon)
+        end
+        makePart(plot, "EntranceHeader", Vector3.new(40, 1.2, 1.5), Vector3.new(x, 13, z + 16), Color3.fromRGB(255, 190, 75), Enum.Material.SmoothPlastic)
+        makePart(plot, "RoofGlow", Vector3.new(38, 0.18, 0.25), Vector3.new(x, 12.85, z + 15.1), Color3.fromRGB(100, 235, 255), Enum.Material.Neon)
+
+        -- Back-wall windows, wall panels and a colorful floor grid
+        for window = 1, 3 do
+            local wx = x + (window - 2) * 12
+            local glass = makePart(plot, "Window_" .. window, Vector3.new(8, 4.5, 0.18), Vector3.new(wx, 8.3, z - 16.35), Color3.fromRGB(115, 225, 255), Enum.Material.Glass)
+            glass.Transparency = 0.25
+            makePart(plot, "WindowFrameTop_" .. window, Vector3.new(8.5, 0.25, 0.35), Vector3.new(wx, 10.65, z - 16.2), Color3.fromRGB(245, 250, 255), Enum.Material.SmoothPlastic)
+            makePart(plot, "WindowFrameBottom_" .. window, Vector3.new(8.5, 0.25, 0.35), Vector3.new(wx, 5.95, z - 16.2), Color3.fromRGB(245, 250, 255), Enum.Material.SmoothPlastic)
+        end
+        for tile = 1, 5 do
+            makePart(plot, "FloorStripe_" .. tile, Vector3.new(0.12, 0.04, 30), Vector3.new(x - 18 + tile * 6, 1.03, z), Color3.fromRGB(120, 190, 225), Enum.Material.Neon)
+        end
+
+        -- Ceiling lamps
+        for lamp = 1, 3 do
+            local lx = x + (lamp - 2) * 12
+            local fixture = makePart(plot, "CeilingLamp_" .. lamp, Vector3.new(5, 0.25, 1.2), Vector3.new(lx, 12.85, z), Color3.fromRGB(255, 245, 190), Enum.Material.Neon)
+            local point = Instance.new("PointLight")
+            point.Color = Color3.fromRGB(255, 235, 190)
+            point.Range = 18
+            point.Brightness = 0.65
+            point.Parent = fixture
+        end
+
+        local sign = makePart(plot, "Sign", Vector3.new(13, 3.2, 0.6), Vector3.new(x, 9.5, z + 17.1), Color3.fromRGB(255, 215, 85), Enum.Material.Neon)
         local gui = Instance.new("SurfaceGui")
         gui.Face = Enum.NormalId.Front
         gui.Parent = sign
@@ -204,8 +257,15 @@ local function buildWorld()
             local row = math.floor((boxIndex - 1) / 3)
             local bx = x + (col - 1) * 11
             local bz = z - 7 + row * 12
-            local box = makePart(plot, "SoilBox_" .. boxIndex, Vector3.new(7, 1.5, 7), Vector3.new(bx, 1.75, bz), Color3.fromRGB(190, 135, 85), Enum.Material.WoodPlanks)
-            makePart(plot, "Soil_" .. boxIndex, Vector3.new(6.3, 0.25, 6.3), Vector3.new(bx, 2.58, bz), Color3.fromRGB(75, 48, 30), Enum.Material.Ground)
+
+            -- Open cardboard planter: low base, four raised sides and folded corner tabs
+            local box = makePart(plot, "SoilBox_" .. boxIndex, Vector3.new(7, 0.65, 7), Vector3.new(bx, 1.35, bz), Color3.fromRGB(190, 132, 78), Enum.Material.WoodPlanks)
+            makePart(plot, "CardboardFront_" .. boxIndex, Vector3.new(7, 1.15, 0.28), Vector3.new(bx, 2.05, bz + 3.35), Color3.fromRGB(205, 151, 92), Enum.Material.Cardboard)
+            makePart(plot, "CardboardBack_" .. boxIndex, Vector3.new(7, 1.15, 0.28), Vector3.new(bx, 2.05, bz - 3.35), Color3.fromRGB(180, 126, 75), Enum.Material.Cardboard)
+            makePart(plot, "CardboardLeft_" .. boxIndex, Vector3.new(0.28, 1.15, 6.7), Vector3.new(bx - 3.35, 2.05, bz), Color3.fromRGB(195, 139, 82), Enum.Material.Cardboard)
+            makePart(plot, "CardboardRight_" .. boxIndex, Vector3.new(0.28, 1.15, 6.7), Vector3.new(bx + 3.35, 2.05, bz), Color3.fromRGB(195, 139, 82), Enum.Material.Cardboard)
+            makePart(plot, "Soil_" .. boxIndex, Vector3.new(6.25, 0.22, 6.25), Vector3.new(bx, 1.83, bz), Color3.fromRGB(75, 48, 30), Enum.Material.Ground)
+            makePart(plot, "CardboardLabel_" .. boxIndex, Vector3.new(1.4, 0.65, 0.08), Vector3.new(bx, 2.05, bz + 3.51), Color3.fromRGB(245, 220, 165), Enum.Material.SmoothPlastic)
             table.insert(boxes, box)
         end
         plot:SetAttribute("PlotIndex", plotIndex)
